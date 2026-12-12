@@ -5476,6 +5476,32 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--lin
 #deskTerminalOutput{flex:1;overflow:auto;margin:0;padding:16px;color:#c9d2d0;font:12px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 #deskTerminalForm{display:flex;align-items:center;gap:8px;padding:10px 14px 14px;color:#93e8a7;font:12px var(--mono)}
 #deskTerminalInput{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#eff5f0;font:inherit}
+#deskProfile{position:absolute;z-index:18;inset:0;display:grid;place-items:center;padding:18px;background:rgba(3,5,12,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#deskProfile[hidden]{display:none}
+.desk-profile-card{display:flex;flex-direction:column;gap:14px;width:min(560px,100%);max-height:min(680px,calc(100% - 24px));overflow:auto;padding:20px;border:1px solid rgba(255,255,255,.17);border-radius:18px;background:rgba(15,19,29,.97);color:#f3f5fa;box-shadow:0 24px 80px rgba(0,0,0,.58)}
+.desk-profile-head{display:flex;align-items:center;gap:10px}
+.desk-profile-head b{flex:1;font:700 19px var(--ui)}
+.desk-profile-head button,.desk-profile-actions button,.desk-profile-form button{min-height:36px;padding:0 13px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.07);color:inherit;font:600 12px var(--ui);cursor:pointer}
+.desk-profile-head button{display:grid;place-items:center;width:34px;padding:0}
+.desk-profile-note{margin:0;color:rgba(235,240,247,.65);font-size:12px;line-height:1.55}
+.desk-profile-form{display:grid;gap:11px}
+.desk-profile-form label{display:grid;gap:5px;color:rgba(235,240,247,.76);font-size:12px}
+.desk-profile-form input{height:40px;padding:0 11px;border:1px solid rgba(255,255,255,.15);border-radius:9px;outline:0;background:rgba(0,0,0,.25);color:#fff;font:14px var(--ui)}
+.desk-profile-form input:focus{border-color:#8ec5fc;box-shadow:0 0 0 3px rgba(142,197,252,.16)}
+.desk-profile-form button.primary{border-color:#6750c8;background:linear-gradient(135deg,#7457dd,#4b54aa)}
+.desk-profile-actions{display:flex;flex-wrap:wrap;gap:8px}
+.desk-profile-actions button:hover,.desk-profile-head button:hover{background:rgba(255,255,255,.14)}
+.desk-profile-actions button.danger{color:#ffaaaa}
+.desk-profile-error{margin:0;color:#ffaaaa;font-size:12px;line-height:1.45}
+.desk-profile-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.desk-profile-list{min-width:0;padding:12px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.035)}
+.desk-profile-list h3{margin:0 0 8px;font:700 12px var(--ui)}
+.desk-profile-list ul{display:grid;gap:6px;max-height:210px;overflow:auto;margin:0;padding:0;list-style:none}
+.desk-profile-list li{min-width:0}
+.desk-profile-list li button{width:100%;overflow:hidden;padding:7px 8px;border:0;border-radius:8px;background:rgba(255,255,255,.055);color:#e8ebf2;font:500 11px var(--ui);text-align:left;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.desk-profile-list li button:hover{background:rgba(255,255,255,.13)}
+.desk-profile-empty{color:rgba(235,240,247,.5);font-size:11px}
+@media(max-width:520px){.desk-profile-card{padding:16px}.desk-profile-lists{grid-template-columns:1fr}}
 @media(max-width:900px){
   #deskTaskApps .desk-task-app{width:40px;justify-content:center;padding:0}
   #deskTaskApps .desk-task-app span{display:none}
@@ -9818,6 +9844,7 @@ window._libcurlReady = true;
                     saveTabs();
                     renderTabs();
                     try { if (typeof AmmarExt !== 'undefined') AmmarExt.tabEvent('updated', tab.id, { status: 'complete', url: url }); } catch (e) {}
+                    window._nexusProfileTrackActivity?.(url, tab.title);
                 }
             }
 
@@ -18484,7 +18511,7 @@ _VIEWER_DL_JS +
                 if (document.activeElement === urlInput) urlInput.blur();
                 setTabTitle(title);
                 log(`<i class="fas fa-circle-check" style="color:var(--ok)"></i>Loaded: ` + url + ` <span style="color:var(--tx3);font-size:11px;font-family:var(--mono)">via ${WISP.replace(/^wss?:\/\//, '').split('/')[0]}</span>`, 'ok');
-                addRecentSite(url);
+                addRecentSite(url, title);
                 updateBookmarkButton();
                 tabAbortControllers.delete(initiatorTabId);
                 const okTab = tabs.find(t => t.id === initiatorTabId);
@@ -20087,7 +20114,7 @@ _VIEWER_DL_JS +
                     // tab (instant on switch), don't repaint the live frame.
                     if (activeTabId !== initiatorTabId) {
                         stashBackgroundLoad(initiatorTabId, newBlobUrl, _newBytes, (doc.title || '').trim());
-                        addRecentSite(url);
+                        addRecentSite(url, (doc.title || '').trim());
                         return;
                     }
                     frame.style.opacity = '0';
@@ -20120,7 +20147,7 @@ _VIEWER_DL_JS +
                     if (!_isRetry) {
                         log(`<i class="fas fa-circle-check" style="color:var(--ok)"></i>Loaded: ` + url + ` <span style="color:var(--tx3);font-size:11px;font-family:var(--mono)">via ${WISP.replace(/^wss?:\/\//, '').split('/')[0]}</span>`, "ok");
                     }
-                    addRecentSite(url);
+                    addRecentSite(url, (doc.title || '').trim());
                     updateBookmarkButton();
                     tabAbortControllers.delete(initiatorTabId);
                     const okTab = tabs.find(t => t.id === initiatorTabId);
@@ -20995,9 +21022,10 @@ _VIEWER_DL_JS +
             try { recentSites = JSON.parse(ls.getItem('ammar:recent') || '[]'); } catch { }
             recentSites = recentSites.map(e => typeof e === 'string' ? { url: e, time: Date.now() } : e);
 
-            function addRecentSite(url) {
+            function addRecentSite(url, title) {
                 if (!url || url === HOME_INTERNAL || url.startsWith('ammar://') || isSettingsPage(url)) return;
                 if (moviesOn()) return;   // a movies session stays "ammar://movies"
+                window._nexusProfileTrackActivity?.(url, title);
                 // Remove existing entry for same URL so it moves to top
                 recentSites = recentSites.filter(e => e.url !== url);
                 recentSites.unshift({ url, time: Date.now() });
@@ -32773,7 +32801,8 @@ Pong = {
     anime: '<path d="M3 12s3.2-5 9-5 9 5 9 5-3.2 5-9 5-9-5-9-5Z"></path><circle cx="12" cy="12" r="2.2"></circle><path d="M5 5l1.5 1.5M19 5l-1.5 1.5"></path>',
     code: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"></path>',
     mirrors: '<path d="M10 13a5 5 0 007.1 0l2-2a5 5 0 00-7.1-7.1l-1.1 1.1"></path><path d="M14 11a5 5 0 00-7.1 0l-2 2a5 5 0 007.1 7.1l1.1-1.1"></path>',
-    wallpaper: '<rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m21 15-5-5L5 19"></path>'
+    wallpaper: '<rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m21 15-5-5L5 19"></path>',
+    profile: '<circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0116 0"></path>'
   };
   const DESK_TILES = [
     ['games', 'Games', ICON.pad, '#f4c95d'], ['youtube', 'YouTube', DESK_PATHS.youtube, '#ff5757'],
@@ -32782,7 +32811,8 @@ Pong = {
     ['files', 'Files', DESK_PATHS.files, '#9bb8ff'], ['terminal', 'Terminal', DESK_PATHS.terminal, '#80e7a5'],
     ['calculator', 'Calculator', DESK_PATHS.calculator, '#f5cf72'], ['anime', 'Anime', DESK_PATHS.anime, '#e5a5ff'],
     ['ai', 'AI', ICON.spark, '#e7a7ff'], ['code', 'Code', DESK_PATHS.code, '#71d5ed'],
-    ['mirrors', 'Mirrors', DESK_PATHS.mirrors, '#69e1a1'], ['wallpaper', 'Wallpapers', DESK_PATHS.wallpaper, '#8dd9ff']
+    ['mirrors', 'Mirrors', DESK_PATHS.mirrors, '#69e1a1'], ['wallpaper', 'Wallpapers', DESK_PATHS.wallpaper, '#8dd9ff'],
+    ['profile', 'Profile', DESK_PATHS.profile, '#b8a2ff']
   ];
   const deskIcon = (path, size = 28) => SVG(path, size, 1.8).replace('<svg ', '<svg aria-hidden="true" ');
   const deskTile = ([id, label, path, color]) => `<button type="button" class="desk-app" data-desk-app="${id}" style="--tile-accent:${color}" aria-label="${label}"><span class="desk-app-icon">${deskIcon(path)}</span><span class="desk-app-name">${label}</span></button>`;
@@ -32832,6 +32862,25 @@ Pong = {
       <b>Notifications</b><p class="note">You're all caught up.</p>
     </div>
     <div id="homeBgPop" class="desk-flyout" hidden></div>
+    <section id="deskProfile" role="dialog" aria-modal="true" aria-label="Profile" hidden>
+      <div class="desk-profile-card">
+        <div class="desk-profile-head"><b id="deskProfileTitle">Your profile</b><button type="button" id="deskProfileClose" aria-label="Close profile">×</button></div>
+        <p class="desk-profile-note">Profiles are stored on this device only. Your password encrypts your saved activity; it is never sent anywhere.</p>
+        <form id="deskProfileForm" class="desk-profile-form" autocomplete="on">
+          <label>Username<input id="deskProfileUsername" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+          <label>Password<input id="deskProfilePassword" type="password" maxlength="72" autocomplete="current-password" required></label>
+          <p id="deskProfileError" class="desk-profile-error" role="alert" hidden></p>
+          <div class="desk-profile-actions"><button type="submit" class="primary" id="deskProfileSubmit">Sign in</button><button type="button" id="deskProfileMode">Create a profile</button></div>
+        </form>
+        <div id="deskProfileSignedIn" hidden>
+          <div class="desk-profile-actions"><button type="button" id="deskProfileSignOut">Sign out</button><button type="button" class="danger" id="deskProfileDelete">Delete profile</button></div>
+          <div class="desk-profile-lists">
+            <section class="desk-profile-list"><h3>Recent searches</h3><ul id="deskProfileSearches"></ul></section>
+            <section class="desk-profile-list"><h3>Watched videos</h3><ul id="deskProfileVideos"></ul></section>
+          </div>
+        </div>
+      </div>
+    </section>
     <section id="deskTerminal" role="dialog" aria-label="Terminal" hidden>
       <div class="desk-terminal-head"><span class="desk-dot red"></span><span class="desk-dot yellow"></span><span class="desk-dot green"></span><b>Terminal</b><button type="button" id="deskTerminalClose" aria-label="Close terminal">${deskIcon('<path d="M6 6l12 12M18 6 6 18"></path>', 16)}</button></div>
       <pre id="deskTerminalOutput" role="log" aria-live="polite">NEXUS mini terminal
@@ -35279,13 +35328,270 @@ Type "help" to see available commands.</pre>
   const deskTerminal = home.getElementById('deskTerminal');
   const deskTerminalInput = home.getElementById('deskTerminalInput');
   const deskTerminalOutput = home.getElementById('deskTerminalOutput');
-  const deskPanels = ['homeBgPop', 'deskQuickPanel', 'deskCalendar', 'deskNotifications'];
+  const deskPanels = ['homeBgPop', 'deskQuickPanel', 'deskCalendar', 'deskNotifications', 'deskProfile'];
   const deskHidePanels = () => deskPanels.forEach(id => { home.getElementById(id).hidden = true; });
   const deskTogglePanel = id => {
     const panel = home.getElementById(id), open = panel.hidden;
     deskHidePanels();
     panel.hidden = !open;
   };
+  const profileElements = {
+    panel: home.getElementById('deskProfile'),
+    form: home.getElementById('deskProfileForm'),
+    username: home.getElementById('deskProfileUsername'),
+    password: home.getElementById('deskProfilePassword'),
+    submit: home.getElementById('deskProfileSubmit'),
+    mode: home.getElementById('deskProfileMode'),
+    error: home.getElementById('deskProfileError'),
+    title: home.getElementById('deskProfileTitle'),
+    signedIn: home.getElementById('deskProfileSignedIn'),
+    searches: home.getElementById('deskProfileSearches'),
+    videos: home.getElementById('deskProfileVideos')
+  };
+  let profileCreateMode = false;
+  let activeProfile = null;
+  let profileWriteQueue = Promise.resolve();
+  const profileDb = () => new Promise((resolve, reject) => {
+    if (!window.indexedDB || !window.crypto?.subtle) {
+      reject(new Error('This browser does not support secure local profiles.'));
+      return;
+    }
+    const request = indexedDB.open('NexusLocalProfiles', 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains('profiles')) {
+        request.result.createObjectStore('profiles', { keyPath: 'username' });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Could not open profile storage.'));
+  });
+  const profileRead = async username => {
+    const db = await profileDb();
+    return new Promise((resolve, reject) => {
+      const request = db.transaction('profiles', 'readonly').objectStore('profiles').get(username);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error || new Error('Could not read the profile.'));
+    });
+  };
+  const profileWrite = async record => {
+    const db = await profileDb();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('profiles', 'readwrite');
+      transaction.objectStore('profiles').put(record);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error || new Error('Could not save the profile.'));
+      transaction.onabort = () => reject(transaction.error || new Error('Profile save was cancelled.'));
+    });
+  };
+  const profileAdd = async record => {
+    const db = await profileDb();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('profiles', 'readwrite');
+      transaction.objectStore('profiles').add(record);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error || new Error('Could not create the profile.'));
+      transaction.onabort = () => reject(transaction.error || new Error('Profile creation was cancelled.'));
+    });
+  };
+  const profileRemove = async username => {
+    const db = await profileDb();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('profiles', 'readwrite');
+      transaction.objectStore('profiles').delete(username);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error || new Error('Could not delete the profile.'));
+      transaction.onabort = () => reject(transaction.error || new Error('Profile deletion was cancelled.'));
+    });
+  };
+  const profileKey = async (password, salt) => {
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' },
+      material,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  };
+  const profileEncrypt = async (activity, key) => {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const plaintext = new TextEncoder().encode(JSON.stringify(activity));
+    const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext);
+    return { iv: iv.buffer, encrypted };
+  };
+  const profileDecrypt = async (record, key) => {
+    const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: record.iv }, key, record.encrypted);
+    const activity = JSON.parse(new TextDecoder().decode(plaintext));
+    if (!activity || !Array.isArray(activity.searches) || !Array.isArray(activity.videos)) {
+      throw new Error('Profile data is invalid.');
+    }
+    return activity;
+  };
+  const profileShowError = message => {
+    if (profileElements.panel.hidden) {
+      toast(message);
+      return;
+    }
+    profileElements.error.textContent = message;
+    profileElements.error.hidden = false;
+  };
+  const profileRenderList = (element, entries) => {
+    element.replaceChildren();
+    if (!entries.length) {
+      const empty = home.ownerDocument.createElement('li');
+      empty.className = 'desk-profile-empty';
+      empty.textContent = 'Nothing saved yet.';
+      element.appendChild(empty);
+      return;
+    }
+    entries.forEach(entry => {
+      const li = home.ownerDocument.createElement('li');
+      const button = home.ownerDocument.createElement('button');
+      button.type = 'button';
+      button.textContent = entry.label;
+      button.title = entry.url;
+      button.addEventListener('click', () => {
+        profileElements.panel.hidden = true;
+        go(entry.url);
+      });
+      li.appendChild(button);
+      element.appendChild(li);
+    });
+  };
+  const profileRender = () => {
+    profileElements.error.hidden = true;
+    if (!activeProfile) {
+      profileElements.title.textContent = 'Your profile';
+      profileElements.form.hidden = false;
+      profileElements.signedIn.hidden = true;
+      profileElements.submit.textContent = profileCreateMode ? 'Create profile' : 'Sign in';
+      profileElements.mode.textContent = profileCreateMode ? 'I already have a profile' : 'Create a profile';
+      profileElements.password.autocomplete = profileCreateMode ? 'new-password' : 'current-password';
+      return;
+    }
+    profileElements.title.textContent = `${activeProfile.record.displayName}'s profile`;
+    profileElements.form.hidden = true;
+    profileElements.signedIn.hidden = false;
+    profileRenderList(profileElements.searches, activeProfile.activity.searches);
+    profileRenderList(profileElements.videos, activeProfile.activity.videos);
+  };
+  const profileSubmit = async event => {
+    event.preventDefault();
+    profileElements.error.hidden = true;
+    const displayName = profileElements.username.value.trim();
+    const username = displayName.toLowerCase();
+    const password = profileElements.password.value;
+    if (!/^[a-z0-9_-]{3,20}$/i.test(displayName)) {
+      profileShowError('Use 3–20 letters, numbers, underscores, or hyphens for your username.');
+      return;
+    }
+    if (password.length < 8) {
+      profileShowError('Use a password with at least 8 characters.');
+      return;
+    }
+    profileElements.submit.disabled = true;
+    try {
+      const existing = await profileRead(username);
+      if (profileCreateMode) {
+        if (existing) throw new Error('That username already exists on this device.');
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const key = await profileKey(password, salt);
+        const activity = { searches: [], videos: [] };
+        const { iv, encrypted } = await profileEncrypt(activity, key);
+        const record = { username, displayName, salt: salt.buffer, iv, encrypted, createdAt: Date.now() };
+        try {
+          await profileAdd(record);
+        } catch (error) {
+          if (error.name === 'ConstraintError') throw new Error('That username already exists on this device.');
+          throw error;
+        }
+        activeProfile = { record, key, activity };
+      } else {
+        if (!existing) throw new Error('No profile with that username exists on this device.');
+        const key = await profileKey(password, existing.salt);
+        let activity;
+        try {
+          activity = await profileDecrypt(existing, key);
+        } catch (_) {
+          throw new Error('Incorrect password or damaged profile data.');
+        }
+        activeProfile = { record: existing, key, activity };
+      }
+      profileElements.password.value = '';
+      profileRender();
+    } catch (error) {
+      profileShowError(error.message || 'Could not open the profile.');
+    } finally {
+      profileElements.submit.disabled = false;
+    }
+  };
+  profileElements.form.addEventListener('submit', profileSubmit);
+  profileElements.mode.addEventListener('click', () => {
+    profileCreateMode = !profileCreateMode;
+    profileElements.error.hidden = true;
+    profileRender();
+  });
+  home.getElementById('deskProfileClose').addEventListener('click', () => { profileElements.panel.hidden = true; });
+  home.getElementById('deskProfileSignOut').addEventListener('click', () => {
+    activeProfile = null;
+    profileCreateMode = false;
+    profileElements.password.value = '';
+    profileRender();
+  });
+  home.getElementById('deskProfileDelete').addEventListener('click', async () => {
+    if (!activeProfile || !confirm('Permanently delete this local profile and its saved activity?')) return;
+    const profile = activeProfile, username = profile.record.username;
+    activeProfile = null;
+    try {
+      await profileWriteQueue;
+      await profileRemove(username);
+      profileCreateMode = true;
+      profileElements.password.value = '';
+      profileRender();
+    } catch (error) {
+      activeProfile = profile;
+      profileRender();
+      profileShowError(error.message || 'Could not delete the profile.');
+    }
+  });
+  const profileTrackActivity = (url, title) => {
+    if (!activeProfile) return;
+    let parsed;
+    try { parsed = new URL(url); } catch (_) { return; }
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+    const search = parsed.searchParams.get('search_query') || parsed.searchParams.get('q');
+    const configured = (() => { try { return new URL(localStorage.getItem('ammar:invidious') || 'https://yt.chocolatemoo53.com').hostname.toLowerCase().replace(/^www\./, ''); } catch (_) { return ''; } })();
+    let item, list;
+    const googleHost = host === 'google.com' || host.endsWith('.google.com') || /^google\.[a-z.]+$/.test(host);
+    if (search && (host === 'youtube.com' || host.endsWith('.youtube.com') || googleHost || host === 'bing.com' || host.endsWith('.bing.com') || host === 'duckduckgo.com' || host.endsWith('.duckduckgo.com') || host === configured)) {
+      item = { label: search.slice(0, 120), url: parsed.href, time: Date.now() };
+      list = activeProfile.activity.searches;
+    } else {
+      const videoHost = host === 'youtube.com' || host === 'youtu.be' || host.endsWith('.youtube.com') || host === configured || host === 'invidious.nerdvpn.de' || host === 'yewtu.be';
+      const shortId = parsed.pathname.match(/^\/shorts\/([^/]+)/)?.[1];
+      const videoId = host === 'youtu.be' ? parsed.pathname.slice(1) : parsed.searchParams.get('v') || shortId;
+      const videoPath = parsed.pathname === '/watch' || parsed.pathname.startsWith('/shorts/') || host === 'youtu.be';
+      if (!videoHost || !videoPath || !videoId) return;
+      item = { label: (title && title !== 'NEXUS' ? title : `YouTube video ${videoId}`).slice(0, 120), url: parsed.href, time: Date.now() };
+      list = activeProfile.activity.videos;
+    }
+    const index = list.findIndex(entry => entry.url === item.url);
+    if (index >= 0) list.splice(index, 1);
+    list.unshift(item);
+    list.length = Math.min(list.length, 20);
+    profileRender();
+    const profile = activeProfile;
+    const snapshot = JSON.parse(JSON.stringify(profile.activity));
+    profileWriteQueue = profileWriteQueue.then(async () => {
+      const encrypted = await profileEncrypt(snapshot, profile.key);
+      const record = { ...profile.record, ...encrypted };
+      await profileWrite(record);
+      profile.record = record;
+    }).catch(error => {
+      profileShowError(error.message || 'Could not save profile activity.');
+    });
+  };
+  window._nexusProfileTrackActivity = profileTrackActivity;
   const deskRenderCalendar = () => {
     const now = new Date(), year = now.getFullYear(), month = now.getMonth();
     home.getElementById('deskCalendarTitle').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
@@ -35299,6 +35605,15 @@ Type "help" to see available commands.</pre>
     if (action === 'quicksettings') { deskTerminal.hidden = true; deskTogglePanel('deskQuickPanel'); return; }
     if (action === 'calendar') { deskTerminal.hidden = true; deskRenderCalendar(); deskTogglePanel('deskCalendar'); return; }
     if (action === 'notifications') { deskTerminal.hidden = true; deskTogglePanel('deskNotifications'); return; }
+    if (action === 'profile') {
+      deskTerminal.hidden = true;
+      deskTogglePanel('deskProfile');
+      if (!profileElements.panel.hidden) {
+        profileRender();
+        if (!activeProfile) profileElements.username.focus();
+      }
+      return;
+    }
     deskHidePanels();
     deskTerminal.hidden = true;
     if (action === 'search' || action === 'browser') { deskTerminal.hidden = true; url.focus(); url.select(); }
@@ -35365,6 +35680,12 @@ Type "help" to see available commands.</pre>
     if (command.toLowerCase() === 'open' && arg) { deskTerminal.hidden = true; go(arg); }
   });
   home.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !profileElements.panel.hidden) {
+      e.preventDefault();
+      e.stopPropagation();
+      profileElements.panel.hidden = true;
+      return;
+    }
     if (e.key === 'Escape' && !deskTerminal.hidden) {
       e.preventDefault();
       e.stopPropagation();
