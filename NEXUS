@@ -52,8 +52,8 @@ try {
     </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="description" content="AMMAR: A service worker -less web browser-in-a-browser" />
-    <title>ammar proxy v4.0</title>
+    <meta name="description" content="NEXUS Proxy: a service worker-less web browser-in-a-browser." />
+    <title>NEXUS Proxy v4.0</title>
     <link id="vxFavicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305010f'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23c084fc'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%238ec5fc' stroke-width='1.5' opacity='0.7'/%3E%3Ccircle cx='24' cy='12' r='1.2' fill='%23e0c3fc'/%3E%3C/svg%3E">
     <script>try { var c = JSON.parse(localStorage.getItem('ammar.cloak.now')); if (c) { document.title = c.title; var f = document.getElementById('vxFavicon'); f.dataset.ammar = f.href; f.href = c.icon; } } catch (e) {}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -5435,18 +5435,18 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--lin
 #newtab::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(rgba(220,237,255,.32) .7px,transparent .8px);background-size:39px 39px;opacity:.12;mask-image:linear-gradient(90deg,transparent 15%,#000 55%,transparent)}
 #newtab.hasbg::before{background:linear-gradient(180deg,rgba(0,0,0,.14),rgba(0,0,0,.28));background-image:none;opacity:1;mask-image:none}
 #newtab .ammar-logo,#newtab #tag{display:none!important}
-#deskClock{position:absolute;z-index:1;top:3%;left:50%;transform:translateX(-50%);color:#fff;font:700 clamp(56px,6.5vw,78px)/1 var(--ui);letter-spacing:-.065em;text-shadow:0 6px 36px rgba(0,0,0,.55);font-variant-numeric:tabular-nums;white-space:nowrap}
+#deskClock{position:absolute;z-index:1;top:3%;left:50%;transform:translateX(-50%);color:#fff;font:700 clamp(52px,6vw,72px)/1 var(--ui);letter-spacing:-.065em;text-shadow:0 6px 36px rgba(0,0,0,.55);font-variant-numeric:tabular-nums;white-space:nowrap}
 #deskDate{position:absolute;z-index:1;top:calc(3% + clamp(62px,6.9vw,82px));left:50%;transform:translateX(-50%);color:rgba(255,255,255,.75);font:700 11px/1.5 var(--ui);letter-spacing:.2em;text-align:center;text-shadow:0 2px 12px #000;white-space:nowrap}
-#deskIcons{position:absolute;z-index:2;top:18px;left:22px;display:grid;grid-template-columns:repeat(5,108px);grid-auto-rows:112px;gap:4px 12px;max-width:calc(100% - 40px);overflow:visible}
-.desk-app{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;width:108px;height:112px;padding:0;border:0;border-radius:14px;background:transparent;color:#fff;font:500 12px/1.2 var(--ui);text-align:center;text-shadow:0 2px 7px rgba(0,0,0,.9);cursor:pointer}
-.desk-app-icon{display:grid;place-items:center;width:92px;height:92px;flex:none;border:1px solid rgba(255,255,255,.19);border-radius:24px;background:radial-gradient(circle at 76% 18%,color-mix(in srgb,var(--tile-accent,#9bb8ff) 38%,transparent),transparent 54%),linear-gradient(145deg,rgba(255,255,255,.2),rgba(13,16,24,.87) 65%);box-shadow:0 12px 28px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.24);color:var(--tile-accent,#9bb8ff);transition:transform .16s,box-shadow .16s,background .16s}
+#deskIcons{position:absolute;z-index:2;top:18px;left:20px;display:grid;grid-template-columns:repeat(5,96px);grid-auto-rows:96px;gap:3px 8px;max-width:calc(100% - 40px);overflow:visible}
+.desk-app{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:96px;height:96px;padding:0;border:0;border-radius:14px;background:transparent;color:#fff;font:500 11.5px/1.2 var(--ui);text-align:center;text-shadow:0 2px 7px rgba(0,0,0,.9);cursor:pointer}
+.desk-app-icon{display:grid;place-items:center;width:76px;height:76px;flex:none;border:1px solid rgba(255,255,255,.19);border-radius:21px;background:radial-gradient(circle at 76% 18%,color-mix(in srgb,var(--tile-accent,#9bb8ff) 38%,transparent),transparent 54%),linear-gradient(145deg,rgba(255,255,255,.2),rgba(13,16,24,.87) 65%);box-shadow:0 12px 28px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.24);color:var(--tile-accent,#9bb8ff);transition:transform .16s,box-shadow .16s,background .16s}
 .desk-app-icon svg{width:30px;height:30px;filter:drop-shadow(0 2px 8px color-mix(in srgb,var(--tile-accent,#9bb8ff) 45%,transparent))}
-.desk-app-name{max-width:108px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desk-app-name{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .desk-app:hover .desk-app-icon,.desk-app:focus-visible .desk-app-icon{transform:translateY(-3px) scale(1.04);border-color:rgba(255,255,255,.42);box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 24px color-mix(in srgb,var(--tile-accent,#9bb8ff) 24%,transparent),inset 0 1px rgba(255,255,255,.26)}
 .desk-app:focus-visible{outline:0}
-#homeSettings{position:relative!important;z-index:2;top:auto!important;right:auto!important;width:92px;height:108px;flex:none;border:0!important;border-radius:14px!important;background:transparent!important;color:#fff!important}
+#homeSettings{position:relative!important;z-index:2;top:auto!important;right:auto!important;width:96px;height:96px;flex:none;border:0!important;border-radius:14px!important;background:transparent!important;color:#fff!important}
 #homeSettings .desk-app-icon{--tile-accent:#64e3a0}
-#deskTaskbar{position:absolute;z-index:8;inset:auto 0 0;display:flex;align-items:center;gap:13px;height:64px;padding:0 18px max(0px,env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.13);background:rgba(15,19,27,.88);box-shadow:0 -10px 36px rgba(0,0,0,.22);color:#d7dbe2;backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25)}
+#deskTaskbar{position:absolute;z-index:8;inset:auto 0 0;display:flex;align-items:center;gap:10px;height:52px;padding:0 14px max(0px,env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.13);background:rgba(15,19,27,.88);box-shadow:0 -10px 36px rgba(0,0,0,.22);color:#d7dbe2;backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25)}
 #deskTaskbar button{color:inherit;cursor:pointer}
 .desk-start{display:grid;place-items:center;width:38px;height:38px;flex:none;border:0;border-radius:10px;background:transparent;color:#37dd91!important}
 .desk-start:hover,.desk-task-app:hover,.desk-status-button:hover{background:rgba(255,255,255,.1)}
@@ -5462,9 +5462,8 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--lin
 .desk-task-spacer{flex:1}
 #deskStatus{display:flex;align-items:center;gap:4px;flex:none}
 .desk-status-button{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:8px;background:transparent}
-#deskTaskClock{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:88px;height:42px;padding:0 8px;border:0;border-radius:8px;background:transparent;font:500 12px/1.3 var(--ui);font-variant-numeric:tabular-nums}
+#deskTaskClock{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:74px;height:38px;padding:0 8px;border:0;border-radius:8px;background:transparent;font:500 12px/1.3 var(--ui);font-variant-numeric:tabular-nums}
 #deskTaskClock:hover{background:rgba(255,255,255,.1)}
-#deskTaskDate{color:rgba(230,235,243,.58);font-size:10px}
 #homeUpd{position:static!important;top:auto!important;right:auto!important;width:34px;height:34px;border:0!important;border-radius:8px!important;background:transparent!important;color:rgba(238,241,247,.75)!important}
 #homeUpd:hover{background:rgba(255,255,255,.1);color:#fff}
 #homeUpdPop{top:auto;right:52px;bottom:72px;z-index:15}
@@ -5495,18 +5494,18 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--lin
 @media(max-width:900px){
   #deskTaskApps .desk-task-app{width:40px;justify-content:center;padding:0}
   #deskTaskApps .desk-task-app span{display:none}
-  #deskIcons{grid-template-columns:repeat(4,94px);grid-auto-rows:108px;gap:6px 10px;left:16px}
-  .desk-app{width:94px;height:108px}
-  .desk-app-icon{width:82px;height:82px;border-radius:22px}
+  #deskIcons{grid-template-columns:repeat(4,86px);grid-auto-rows:88px;gap:5px 8px;left:16px}
+  .desk-app{width:86px;height:88px}
+  .desk-app-icon{width:70px;height:70px;border-radius:20px}
 }
 @media(max-width:700px){
   #deskClock{top:5%;font-size:clamp(44px,12vw,68px)}
   #deskDate{top:calc(5% + clamp(50px,13vw,74px));max-width:90%;font-size:9px;letter-spacing:.16em}
-  #deskIcons{top:132px;left:10px;grid-template-columns:repeat(5,minmax(54px,1fr));grid-auto-rows:82px;gap:5px 2px;width:calc(100% - 20px);max-width:440px}
-  .desk-app{width:100%;height:82px;gap:4px;font-size:10px}
-  .desk-app-icon{width:54px;height:54px;border-radius:16px}
+  #deskIcons{top:116px;left:10px;grid-template-columns:repeat(5,minmax(54px,1fr));grid-auto-rows:72px;gap:5px 2px;width:calc(100% - 20px);max-width:440px}
+  .desk-app{width:100%;height:72px;gap:4px;font-size:10px}
+  .desk-app-icon{width:50px;height:50px;border-radius:15px}
   .desk-app-icon svg{width:24px;height:24px}
-  #homeSettings{width:100%;height:82px}
+  #homeSettings{width:100%;height:72px}
   .desk-app-name{max-width:100%;font-size:9px}
   #deskTaskbar{height:58px;gap:6px;padding:0 7px max(0px,env(safe-area-inset-bottom,0px))}
   .desk-start{width:34px;height:34px}
@@ -5515,23 +5514,22 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--lin
   #deskTaskApps .desk-task-app{width:34px;height:36px}
   #deskStatus{gap:0}
   .desk-status-button{width:29px;height:32px}
-  #deskTaskClock{min-width:62px;padding:0 4px;font-size:10px}
-  #deskTaskDate{font-size:9px}
+  #deskTaskClock{min-width:58px;padding:0 4px;font-size:10px}
   #homeUpd{display:none}
   #homeUpdPop{right:10px;bottom:64px;width:min(270px,calc(100% - 20px))}
   #wx{left:12px;bottom:64px}
   #wxTime{font-size:22px}
 }
 @media(max-width:400px){
-  #deskIcons{grid-template-columns:repeat(5,minmax(48px,1fr));grid-auto-rows:76px;top:126px}
-  .desk-app{height:76px}
-  .desk-app-icon{width:49px;height:49px;border-radius:14px}
-  #homeSettings{height:76px}
+  #deskIcons{grid-template-columns:repeat(5,minmax(48px,1fr));grid-auto-rows:68px;top:112px}
+  .desk-app{height:68px}
+  .desk-app-icon{width:45px;height:45px;border-radius:13px}
+  #homeSettings{height:68px}
   #deskTaskApps .desk-task-app{width:30px}
   .desk-task-divider{display:none}
 }
-#tabs{height:32px;min-height:32px;align-items:center;padding:1px 8px 0}
-.tb{height:27px;min-width:88px;flex-basis:170px;padding:0 7px 0 9px;border-radius:8px;font-size:11.5px}
+#tabs{height:26px;min-height:26px;align-items:center;padding:1px 8px 0}
+.tb{height:22px;min-width:88px;flex-basis:170px;padding:0 7px 0 9px;border-radius:8px;font-size:11px}
 .fav,.fav img{width:14px;height:14px}
 #nt{width:26px;height:26px}
 header{height:42px;min-height:42px;gap:4px;padding:4px 10px}
@@ -5540,8 +5538,8 @@ header{height:42px;min-height:42px;gap:4px;padding:4px 10px}
 #omni{height:32px;margin:0 2px;padding:0 12px}
 #prog{height:1px}
 @media(max-width:600px){
-  #tabs{height:29px;min-height:29px;padding:1px 5px 0}
-  .tb{height:25px;min-width:68px;flex-basis:130px;padding:0 5px 0 7px;font-size:10.5px}
+  #tabs{height:24px;min-height:24px;padding:1px 5px 0}
+  .tb{height:21px;min-width:68px;flex-basis:130px;padding:0 5px 0 7px;font-size:10px}
   #nt{width:24px;height:24px}
   header{height:39px;min-height:39px;gap:2px;padding:4px 7px}
   .ico{width:28px;height:28px}
@@ -5702,7 +5700,7 @@ header{height:42px;min-height:42px;gap:4px;padding:4px 10px}
                 </div>
                 <div class="ammar-noscript-title">Woah there!</div>
                 <div class="ammar-noscript-body">
-                    ammar proxy v4.0 needs JavaScript to run. It looks like JavaScript is currently
+                    NEXUS Proxy v4.0 needs JavaScript to run. It looks like JavaScript is currently
                     disabled, possibly because this file is being opened as a
                     <code style="background:#252b33;padding:1px 5px;border-radius:4px;font-size:12px;">file://</code>
                     or
@@ -32827,7 +32825,7 @@ Pong = {
       <div id="deskStatus">
         <button type="button" class="desk-status-button" data-desk-app="quicksettings" title="Quick settings" aria-label="Quick settings">${deskIcon('<path d="M5 8a10 10 0 0114 0M8 11a6 6 0 018 0M11 14a2 2 0 012 0"></path><path d="M12 18h.01"></path>', 20)}</button>
         <button type="button" class="desk-status-button" data-desk-app="quicksettings" title="Sound and display" aria-label="Sound and display">${deskIcon('<path d="M4 10v4h3l5 4V6l-5 4H4ZM16 9a5 5 0 010 6M18 6a9 9 0 010 12"></path>', 20)}</button>
-        <button type="button" id="deskTaskClock" data-desk-app="calendar" title="Open calendar" aria-label="Open calendar"><span id="deskTaskTime"></span><span id="deskTaskDate"></span></button>
+        <button type="button" id="deskTaskClock" data-desk-app="calendar" title="Open calendar" aria-label="Open calendar"><span id="deskTaskTime"></span></button>
         <button type="button" class="desk-status-button" data-desk-app="notifications" title="Notifications" aria-label="Notifications">${deskIcon('<path d="M18 9a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path>', 19)}</button>
         <button type="button" class="ico" id="homeUpd" title="Check for updates" aria-label="Check for updates" aria-haspopup="dialog" aria-expanded="false">${SVG('<path d="M12 4v11"></path><path d="M7 10.5l5 5 5-5"></path><path d="M5 20h14"></path>', 18)}</button>
       </div>
@@ -32848,13 +32846,13 @@ Pong = {
     <div id="homeBgPop" class="desk-flyout" hidden></div>
     <section id="deskTerminal" role="dialog" aria-label="Terminal" hidden>
       <div class="desk-terminal-head"><span class="desk-dot red"></span><span class="desk-dot yellow"></span><span class="desk-dot green"></span><b>Terminal</b><button type="button" id="deskTerminalClose" aria-label="Close terminal">${deskIcon('<path d="M6 6l12 12M18 6 6 18"></path>', 16)}</button></div>
-      <pre id="deskTerminalOutput" role="log" aria-live="polite">Ammar mini terminal
+      <pre id="deskTerminalOutput" role="log" aria-live="polite">NEXUS mini terminal
 Type "help" to see available commands.</pre>
-      <form id="deskTerminalForm" autocomplete="off"><label for="deskTerminalInput">guest@ammar:~$</label><input id="deskTerminalInput" spellcheck="false" autocomplete="off"></form>
+      <form id="deskTerminalForm" autocomplete="off"><label for="deskTerminalInput">guest@nexus:~$</label><input id="deskTerminalInput" spellcheck="false" autocomplete="off"></form>
     </section>
     <input type="file" id="homeBgFile" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" hidden>
     <button class="ico" id="homeDiscord" title="Join the Discord" aria-label="Join the Discord"><span class="dc" aria-hidden="true"></span></button>
-    <h1 class="ammar-logo">ammar <b>proxy</b><small>v4.0</small></h1><p id="tag"></p>
+    <h1 class="ammar-logo">NEXUS <b>proxy</b><small>v4.0</small></h1><p id="tag"></p>
     <div id="homeAd" hidden><button type="button" class="adLink"><img alt="" decoding="async" referrerpolicy="no-referrer"><span class="adTitle"></span></button><span class="adTag">Ad</span></div>
     <div id="wx" hidden><div id="wxTime"></div><div id="wxDate"></div><button type="button" id="wxWeather"></button></div>
     <button type="button" id="online" hidden aria-haspopup="dialog" aria-expanded="false"><i aria-hidden="true"></i><span id="onlineN"></span></button>
@@ -32869,7 +32867,7 @@ Type "help" to see available commands.</pre>
         <li><b>Site won't load?</b><span>Try another server in Settings → Proxy, then reload.</span></li>
         <li><b>AI assistant</b><span>The ✦ button next to the address bar opens a chat panel. Switch between Claude and Gemini at the top; each needs your own API key.</span></li>
         <li><b>YouTube</b><span>Opens through Invidious. Videos take a few seconds to start.</span></li>
-        <li><b>Privacy</b><span>Pages load through public relay servers run by third parties. They can see which sites you visit, but not what you do on secure (https) sites. Don't use Ammar Proxy for anything you need to keep private from them.</span></li>
+        <li><b>Privacy</b><span>Pages load through public relay servers run by third parties. They can see which sites you visit, but not what you do on secure (https) sites. Don't use NEXUS Proxy for anything you need to keep private from them.</span></li>
       </ul>
       <button type="button" id="wOk">Got it</button>
     </div></div>`;
@@ -32883,7 +32881,6 @@ Type "help" to see available commands.</pre>
     home.getElementById('deskClock').textContent = now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
     home.getElementById('deskDate').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase();
     home.getElementById('deskTaskTime').textContent = now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-    home.getElementById('deskTaskDate').textContent = now.toLocaleDateString(undefined, { year: 'numeric', month: 'numeric', day: 'numeric' });
   };
   deskUpdateClock();
 
@@ -36146,7 +36143,10 @@ Type "help" to see available commands.</pre>
     ['aurora', 'radial-gradient(ellipse at 20% 10%,#22d3ee55,transparent 55%),radial-gradient(ellipse at 80% 30%,#a855f766,transparent 55%),linear-gradient(160deg,#0b1026,#111a3d)'],
     ['dusk', 'linear-gradient(135deg,#1e1b4b,#7c3aed 55%,#f472b6)'], ['ocean', 'linear-gradient(160deg,#0c4a6e,#0891b2 50%,#99f6e4)'],
     ['forest', 'linear-gradient(160deg,#052e16,#15803d 55%,#bef264)'], ['sunset', 'linear-gradient(160deg,#7c2d12,#f97316 50%,#fde68a)'],
-    ['peach', 'linear-gradient(135deg,#fde68a,#fca5a5 50%,#c4b5fd)'], ['mono', 'radial-gradient(circle at 30% 20%,#334155,#0f172a 70%)']
+    ['peach', 'linear-gradient(135deg,#fde68a,#fca5a5 50%,#c4b5fd)'], ['mono', 'radial-gradient(circle at 30% 20%,#334155,#0f172a 70%)'],
+    ['bloom', 'radial-gradient(ellipse at 68% 42%,#4f86ff 0,transparent 42%),radial-gradient(ellipse at 50% 108%,#e84b9b 0,transparent 54%),linear-gradient(145deg,#07152f,#31135c 65%,#0b1026)'],
+    ['midnight', 'radial-gradient(ellipse at 72% 18%,#343f86 0,transparent 42%),linear-gradient(145deg,#07111f,#152d4b 52%,#090c19)'],
+    ['citrus', 'radial-gradient(ellipse at 80% 10%,#fef08a 0,transparent 38%),linear-gradient(145deg,#14532d,#16a36a 52%,#0e7490)']
   ];
   let hBg = { kind: 'none', dim: 35 };
   const hEl = id => home.getElementById(id);
@@ -36410,11 +36410,11 @@ Type "help" to see available commands.</pre>
         <nav class="vxs-tabs"><button class="vxs-tab on" data-go="proxy">Proxy</button><button class="vxs-tab" data-go="browser">Browser</button><button class="vxs-tab" data-go="custom">Customize</button><button class="vxs-tab" data-go="access">Accessibility</button></nav>
       </div></div>
       <div class="vxs-main">
-        <section class="vxs-chap" id="vxs-proxy"><h2><span>01</span>Proxy</h2><p>How Ammar Proxy reaches the web.</p><div class="vxs-grid" id="vxg-proxy"></div></section>
+        <section class="vxs-chap" id="vxs-proxy"><h2><span>01</span>Proxy</h2><p>How NEXUS Proxy reaches the web.</p><div class="vxs-grid" id="vxg-proxy"></div></section>
         <section class="vxs-chap" id="vxs-browser"><h2><span>02</span>Browser</h2><p>Search, privacy and storage.</p><div class="vxs-grid" id="vxg-browser"></div></section>
         <section class="vxs-chap" id="vxs-custom"><h2><span>03</span>Customize</h2><p>Make it yours.</p><div class="vxs-grid" id="vxg-custom"></div></section>
         <section class="vxs-chap" id="vxs-access"><h2><span>04</span>Accessibility</h2><p>Easier to see, read and use.</p><div class="vxs-grid" id="vxg-access"></div></section>
-        <footer class="vxs-foot">Made By Ammar Proxy The Goat &middot; ammar proxy v4.0 · engine based on GUST by Nautilus Labs &middot; Wisp by Mercury Workshop &middot; Wisp relay list by <a href="https://github.com/WhyAlllOfThemTaken">WhyAlllOfThemTaken</a> &middot; libcurl.js by ading2210 &middot; PDF.js by Mozilla</footer>
+        <footer class="vxs-foot">NEXUS Proxy v4.0 · engine based on GUST by Nautilus Labs &middot; Wisp by Mercury Workshop &middot; Wisp relay list by <a href="https://github.com/WhyAlllOfThemTaken">WhyAlllOfThemTaken</a> &middot; libcurl.js by ading2210 &middot; PDF.js by Mozilla</footer>
       </div>`;
     page.appendChild(root);
     root.querySelector('.vxs-foot a').onclick = e => { e.preventDefault(); go(e.currentTarget.href); };
@@ -36857,7 +36857,7 @@ Type "help" to see available commands.</pre>
     }
     const act = syncTabs().find(x => x.on), t = act ? act.title : '';
     const cloak = activeCloak();
-    D.title = cloak ? cloak.title : t && t !== 'New Tab' ? t + ' – ammar proxy v4.0' : 'ammar proxy v4.0';
+    D.title = cloak ? cloak.title : t && t !== 'New Tab' ? t + ' – NEXUS Proxy v4.0' : 'NEXUS Proxy v4.0';
   };
   setInterval(sync, 150); sync();
 })();
