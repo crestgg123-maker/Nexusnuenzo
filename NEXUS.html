@@ -32848,12 +32848,95 @@ Pong = {
     <div id="extIcons"></div>
     <button class="ico" id="extBtn" title="Extensions" aria-label="Extensions">${SVG(ICON.puzzle, 18)}</button>
     <button class="ico" id="aiBtn" title="AI assistant (Claude or Gemini)" aria-label="AI assistant" aria-expanded="false">${SVG(ICON.spark, 18)}</button>
+    <button class="ico" id="barThemeToggle" type="button" title="Customize toolbar colors" aria-label="Customize toolbar colors" aria-haspopup="dialog" aria-expanded="false" aria-controls="barThemePanel">${SVG('<path d="M12 3a9 9 0 100 18h1.2a2 2 0 001.5-3.3 1.8 1.8 0 011.4-3h.9A4 4 0 0021 10.8C21 6.5 17 3 12 3Z"></path><circle cx="7.5" cy="10" r="1"></circle><circle cx="10" cy="6.8" r="1"></circle><circle cx="15" cy="7.5" r="1"></circle>', 18)}</button>
     <button class="ico" id="panicBtn" hidden>${SVG('<path d="M3 3l18 18"></path><path d="M10.6 5.1A9.9 9.9 0 0112 5c5 0 9 4.5 10 7a13 13 0 01-3.2 4.3M6.2 6.2A13.4 13.4 0 002 12c1 2.5 5 7 10 7a9.7 9.7 0 005.8-1.9"></path><path d="M9.9 9.9a3 3 0 004.2 4.2"></path>', 18)}</button>
   </header>
+  <section id="barThemePanel" role="dialog" aria-label="Toolbar colors" hidden>
+    <div class="bar-theme-head"><div><b>Toolbar colors</b><span>Make your browser bar yours</span></div><button type="button" id="barThemeClose" aria-label="Close toolbar colors">×</button></div>
+    <label>Bar background<input type="color" data-bar-color="background"></label>
+    <label>Address field<input type="color" data-bar-color="field"></label>
+    <label>Accent<input type="color" data-bar-color="accent"></label>
+    <label>Text<input type="color" data-bar-color="text"></label>
+    <button type="button" id="barThemeReset">Reset colors</button>
+  </section>
   <div id="prog"></div>
   <div id="extMenu" hidden></div>
   <div id="toast"></div>`;
   const q = id => bar.getElementById(id);
+  const BAR_THEME_KEY = 'nexus.toolbar.theme.v1';
+  const BAR_THEME_DEFAULTS = { background: '#0b1020', field: '#151c2d', accent: '#8b5cf6', text: '#e6eaf5' };
+  const barTheme = { ...BAR_THEME_DEFAULTS };
+  try {
+    const saved = JSON.parse(localStorage.getItem(BAR_THEME_KEY) || '{}');
+    for (const key of Object.keys(BAR_THEME_DEFAULTS)) if (typeof saved[key] === 'string' && /^#[\da-f]{6}$/i.test(saved[key])) barTheme[key] = saved[key];
+  } catch (error) { console.warn('[toolbar] saved colors could not be loaded', error); }
+  const applyBarTheme = () => {
+    for (const [key, value] of Object.entries(barTheme)) barHost.style.setProperty('--nexus-bar-' + key, value);
+    bar.querySelectorAll('[data-bar-color]').forEach(input => { input.value = barTheme[input.dataset.barColor]; });
+  };
+  const barThemePanel = q('barThemePanel'), barThemeToggle = q('barThemeToggle');
+  const closeBarTheme = () => { barThemePanel.hidden = true; barThemeToggle.setAttribute('aria-expanded', 'false'); };
+  const barThemeStyle = D.createElement('style');
+  barThemeStyle.textContent = `
+    header{position:relative;background:color-mix(in srgb,var(--nexus-bar-background) 94%,transparent)!important;color:var(--nexus-bar-text)!important;border-bottom:1px solid color-mix(in srgb,var(--nexus-bar-accent) 24%,transparent);box-shadow:0 6px 22px rgba(0,0,0,.14);backdrop-filter:blur(16px) saturate(1.15);-webkit-backdrop-filter:blur(16px) saturate(1.15);transition:background .24s ease,border-color .24s ease,box-shadow .24s ease}
+    #tabs{background:color-mix(in srgb,var(--nexus-bar-background) 94%,transparent);transition:background .24s ease}
+    .tb{color:color-mix(in srgb,var(--nexus-bar-text) 68%,transparent);transition:background .2s ease,color .2s ease,transform .2s ease}
+    .tb:hover{transform:translateY(-1px)}
+    .tb.on,.tb:hover{color:var(--nexus-bar-text)}
+    .tb:hover{background:color-mix(in srgb,var(--nexus-bar-field) 52%,transparent)}
+    .tb.on{background:color-mix(in srgb,var(--nexus-bar-field) 82%,var(--nexus-bar-background))}
+    .mark{background:linear-gradient(135deg,var(--nexus-bar-accent),color-mix(in srgb,var(--nexus-bar-accent) 70%,white))!important;box-shadow:0 4px 14px color-mix(in srgb,var(--nexus-bar-accent) 35%,transparent);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,filter .2s ease}
+    .mark:hover{filter:brightness(1.08);box-shadow:0 6px 20px color-mix(in srgb,var(--nexus-bar-accent) 45%,transparent)}
+    .ico{color:color-mix(in srgb,var(--nexus-bar-text) 68%,transparent);transition:background .2s ease,color .2s ease,transform .2s cubic-bezier(.2,.8,.2,1)}
+    .ico:hover:not(:disabled){transform:translateY(-1px);background:color-mix(in srgb,var(--nexus-bar-accent) 16%,transparent);color:var(--nexus-bar-accent)}
+    #omni{background:color-mix(in srgb,var(--nexus-bar-field) 92%,transparent)!important;border-color:color-mix(in srgb,var(--nexus-bar-accent) 28%,transparent)!important;transition:background .24s ease,border-color .2s ease,box-shadow .2s ease,transform .2s cubic-bezier(.2,.8,.2,1)}
+    #omni:focus-within{transform:translateY(-1px);border-color:var(--nexus-bar-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--nexus-bar-accent) 22%,transparent),0 5px 16px rgba(0,0,0,.12)}
+    #url{color:var(--nexus-bar-text)}
+    #url::placeholder{color:color-mix(in srgb,var(--nexus-bar-text) 55%,transparent)}
+    #lock{color:color-mix(in srgb,var(--nexus-bar-text) 58%,transparent)}
+    #omni.secure #lock{color:var(--nexus-bar-accent)}
+    #nt:hover{background:color-mix(in srgb,var(--nexus-bar-accent) 16%,transparent);color:var(--nexus-bar-accent)}
+    #barThemePanel{position:fixed;top:max(86px,calc(env(safe-area-inset-top,0px) + 86px));right:12px;z-index:2147483000;display:grid;gap:12px;width:min(290px,calc(100vw - 24px));padding:16px;border:1px solid color-mix(in srgb,var(--nexus-bar-accent) 35%,transparent);border-radius:18px;background:color-mix(in srgb,var(--nexus-bar-background) 94%,#080b12);color:var(--nexus-bar-text);box-shadow:0 18px 55px rgba(0,0,0,.4);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2)}
+    #barThemePanel:not([hidden]){animation:barThemeIn .18s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes barThemeIn{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+    #barThemePanel[hidden]{display:none}
+    .bar-theme-head{display:flex;align-items:center;gap:10px}
+    .bar-theme-head>div{display:grid;gap:3px;flex:1}
+    .bar-theme-head b{font-size:14px}
+    .bar-theme-head span{font-size:11px;opacity:.68}
+    .bar-theme-head button{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:9px;background:color-mix(in srgb,var(--nexus-bar-text) 8%,transparent);color:inherit;font-size:20px;cursor:pointer}
+    #barThemePanel>label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;font-weight:600}
+    #barThemePanel input[type=color]{width:48px;height:32px;padding:3px;border:1px solid color-mix(in srgb,var(--nexus-bar-text) 18%,transparent);border-radius:9px;background:transparent;cursor:pointer}
+    #barThemeReset{height:34px;border:1px solid color-mix(in srgb,var(--nexus-bar-text) 16%,transparent);border-radius:10px;background:color-mix(in srgb,var(--nexus-bar-text) 7%,transparent);color:inherit;font:600 12px var(--ui);cursor:pointer;transition:background .2s ease,border-color .2s ease}
+    #barThemeReset:hover{background:color-mix(in srgb,var(--nexus-bar-accent) 18%,transparent);border-color:var(--nexus-bar-accent)}
+    @media(prefers-reduced-motion:reduce){header,.mark,.ico,.tb,#omni,#barThemeReset,#barThemePanel{transition:none!important;animation:none!important;transform:none!important}}
+  `;
+  bar.appendChild(barThemeStyle);
+  applyBarTheme();
+  barThemeToggle.addEventListener('click', () => {
+    barThemePanel.hidden = !barThemePanel.hidden;
+    barThemeToggle.setAttribute('aria-expanded', String(!barThemePanel.hidden));
+    if (!barThemePanel.hidden) q('barThemePanel').querySelector('input').focus();
+  });
+  q('barThemeClose').addEventListener('click', closeBarTheme);
+  q('barThemeReset').addEventListener('click', () => {
+    Object.assign(barTheme, BAR_THEME_DEFAULTS);
+    try { localStorage.removeItem(BAR_THEME_KEY); } catch (error) { console.warn('[toolbar] saved colors could not be reset', error); }
+    applyBarTheme();
+  });
+  barThemePanel.addEventListener('input', event => {
+    const input = event.target.closest('[data-bar-color]');
+    if (!input || !/^#[\da-f]{6}$/i.test(input.value)) return;
+    barTheme[input.dataset.barColor] = input.value;
+    applyBarTheme();
+    try { localStorage.setItem(BAR_THEME_KEY, JSON.stringify(barTheme)); }
+    catch (error) { console.warn('[toolbar] colors could not be saved', error); toast('Toolbar colors changed, but could not be saved.'); }
+  });
+  bar.addEventListener('keydown', event => { if (event.key === 'Escape' && !barThemePanel.hidden) { closeBarTheme(); barThemeToggle.focus(); } });
+  D.addEventListener('pointerdown', event => {
+    const path = event.composedPath();
+    if (!barThemePanel.hidden && !path.includes(barThemePanel) && !path.includes(barThemeToggle)) closeBarTheme();
+  });
 
   /* ---------- new tab ---------- */
   const [homeHost, home] = mk('vx-home', view);
@@ -33047,7 +33130,7 @@ Type "help" to see available commands.</pre>
             <div class="ws-list" id="wsFileList" role="list" aria-label="Stored files"></div>
           </section>
           <section class="ws-pane" id="wsPaneBackup" role="tabpanel" aria-labelledby="wsTabBackup" hidden>
-            <p class="ws-hint">Back up notes, tasks, events, accessibility preferences, bookmarks, favorites, home shortcuts, and game favorites in one encrypted file. The backup does not include profile activity, stored files, passwords, or website login data.</p>
+            <p class="ws-hint">Back up notes, tasks, events, accessibility preferences, toolbar colors, bookmarks, favorites, home shortcuts, and game favorites in one encrypted file. The backup does not include profile activity, stored files, passwords, or website login data.</p>
             <label class="ws-field" for="wsBackupPassword">Backup password (8+ characters)<input id="wsBackupPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password"></label>
             <div class="ws-toolbar" style="margin-top:12px">
               <button type="button" class="ws-btn primary" id="wsExportBackup">Export encrypted backup</button>
@@ -33158,7 +33241,7 @@ Type "help" to see available commands.</pre>
     {id:'x:ducklife', name:'Duck Life', lib:'url', url:'https://www.crazygames.com/game/duck-life'},
     {id:'x:badicecream', name:'Bad Ice Cream', lib:'url', url:'https://www.crazygames.com/game/bad-ice-cream'},
     {id:'x:happywheels', name:'Happy Wheels', lib:'url', url:'https://www.totaljerkface.com/happy_wheels.tjf'},
-    {id:'x:roblox', name:'Roblox', lib:'url', url:'https://www.roblox.com/home'},
+    {id:'x:roblox', name:'Roblox', lib:'url', url:'https://www.roblox.com/discover', credit:'Official Roblox site · Opens directly'},
     {id:'x:minecraft', name:'Minecraft Classic', lib:'url', url:'https://classic.minecraft.net/'},
   ];
 
@@ -33321,6 +33404,17 @@ Type "help" to see available commands.</pre>
   const unloadFrame = () => { gFrame.removeAttribute('srcdoc'); gFrame.src = 'about:blank'; };
   const openGame = async id => {
     const g = gCatalog.find(x => x.id === id); if (!g) return;
+    if (g.id === 'x:roblox') {
+      if (!confirm('Roblox cannot run its game client inside the NEXUS proxy. Open the official Roblox site directly? Roblox will see your IP address, and playing games requires Roblox Player to be installed.')) return;
+      let tab;
+      try { tab = window.open(g.url, '_blank'); }
+      catch (error) { console.warn('[games] could not open Roblox directly', error); toast('Could not open Roblox.'); return; }
+      if (!tab) { toast('Allow pop-ups to open Roblox in a new tab.'); return; }
+      try { tab.opener = null; } catch (error) { console.warn('[games] could not detach Roblox tab opener', error); }
+      writeIds(GRECENT_KEY, [id, ...readIds(GRECENT_KEY).filter(x => x !== id)].slice(0, RECENT_MAX));
+      if (gState.tab === 'recent') renderGames();
+      return;
+    }
     await closeGame();
     const seq = ++gOpenSeq; gLastId = id;
     gEl('gpName').textContent = g.name; gEl('gpCredit').textContent = g.credit || '';
@@ -35799,9 +35893,17 @@ Type "help" to see available commands.</pre>
       if (value.accessibility[key] !== undefined && typeof value.accessibility[key] !== 'boolean') throw new Error('Accessibility preferences in the backup are invalid.');
       if (value.accessibility[key] !== undefined) accessibility[key] = value.accessibility[key];
     }
-    return { version: 1, notes, tasks, events, shortcuts, favorites, bookmarks, gameFavorites: [...new Set(value.gameFavorites)], accessibility };
+    const toolbarSource = value.toolbar === undefined ? BAR_THEME_DEFAULTS : value.toolbar;
+    if (!toolbarSource || typeof toolbarSource !== 'object' || Array.isArray(toolbarSource)) throw new Error('Toolbar colors in the backup are invalid.');
+    const toolbar = {};
+    for (const key of Object.keys(BAR_THEME_DEFAULTS)) {
+      const color = toolbarSource[key] === undefined ? BAR_THEME_DEFAULTS[key] : toolbarSource[key];
+      if (typeof color !== 'string' || !/^#[\da-f]{6}$/i.test(color)) throw new Error('Toolbar colors in the backup are invalid.');
+      toolbar[key] = color;
+    }
+    return { version: 1, notes, tasks, events, shortcuts, favorites, bookmarks, gameFavorites: [...new Set(value.gameFavorites)], accessibility, toolbar };
   };
-  const wsEmptyData = () => ({ version: 1, notes: [], tasks: [], events: [], shortcuts: [], favorites: [], bookmarks: [], gameFavorites: [], accessibility: {} });
+  const wsEmptyData = () => ({ version: 1, notes: [], tasks: [], events: [], shortcuts: [], favorites: [], bookmarks: [], gameFavorites: [], accessibility: {}, toolbar: { ...BAR_THEME_DEFAULTS } });
   let workspaceData = wsEmptyData();
   let workspaceReady = true, workspaceLoadError = '';
   try {
@@ -35830,7 +35932,7 @@ Type "help" to see available commands.</pre>
     version: 1, notes: workspaceData.notes.map(x => ({ ...x })), tasks: workspaceData.tasks.map(x => ({ ...x })),
     events: workspaceData.events.map(x => ({ ...x })), shortcuts: workspaceData.shortcuts.map(x => ({ ...x })),
     favorites: workspaceData.favorites.map(x => ({ ...x })), bookmarks: workspaceData.bookmarks.map(x => ({ ...x })),
-    gameFavorites: [...workspaceData.gameFavorites], accessibility: { ...workspaceData.accessibility }
+    gameFavorites: [...workspaceData.gameFavorites], accessibility: { ...workspaceData.accessibility }, toolbar: { ...workspaceData.toolbar }
   });
   let wsSelectedNote = '', wsSelectedDate = wsToday(), wsMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   let wsNoteTimer = 0, wsReturnFocus = null, wsInstallPrompt = null, wsDesktopWasInert = false;
@@ -36083,7 +36185,8 @@ Type "help" to see available commands.</pre>
       favorites: readLinks('ammar:favorites:v1'),
       bookmarks: readLinks('ammar:bookmarks:v1'),
       gameFavorites: wsReadArray('ammar.games.favs'),
-      accessibility: JSON.parse(localStorage.getItem('ammar.a11y') || '{}')
+      accessibility: JSON.parse(localStorage.getItem('ammar.a11y') || '{}'),
+      toolbar: JSON.parse(localStorage.getItem(BAR_THEME_KEY) || JSON.stringify(BAR_THEME_DEFAULTS))
     });
   };
   const wsBase64ToBytes = value => {
@@ -36141,7 +36244,7 @@ Type "help" to see available commands.</pre>
       try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, encrypted); }
       catch (_) { throw new Error('Incorrect password or damaged backup file.'); }
       const imported = wsValidateData(JSON.parse(new TextDecoder().decode(plain)));
-      if (!confirm('Restore this backup? It will replace your current notes, tasks, events, accessibility preferences, bookmarks, favorites, home shortcuts, and game favorites.')) return;
+      if (!confirm('Restore this backup? It will replace your current notes, tasks, events, accessibility preferences, toolbar colors, bookmarks, favorites, home shortcuts, and game favorites.')) return;
       if (!wsCommit(imported, true)) return;
       try {
         localStorage.setItem('ammar.shortcuts', JSON.stringify(imported.shortcuts.map(item => [item.name, item.url])));
@@ -36149,6 +36252,9 @@ Type "help" to see available commands.</pre>
         localStorage.setItem('ammar:bookmarks:v1', JSON.stringify(imported.bookmarks));
         localStorage.setItem('ammar.games.favs', JSON.stringify(imported.gameFavorites));
         localStorage.setItem('ammar.a11y', JSON.stringify(imported.accessibility));
+        localStorage.setItem(BAR_THEME_KEY, JSON.stringify(imported.toolbar));
+        Object.assign(barTheme, imported.toolbar);
+        applyBarTheme();
         shortcuts = imported.shortcuts.map(item => [item.name, item.url]);
         saveSc(); renderSc();
         a11yApply();
@@ -36157,7 +36263,7 @@ Type "help" to see available commands.</pre>
         wsRenderNotes(); wsRenderTasks(); wsRenderCalendar();
         wsStatus('Encrypted backup restored on this device.');
       } catch (error) {
-        wsStatus('Notes, tasks, and events were restored, but some favorites or shortcuts could not be updated: ' + (error.message || 'storage is unavailable.'));
+        wsStatus('Notes, tasks, and events were restored, but some workspace settings could not be updated: ' + (error.message || 'storage is unavailable.'));
       }
       wsEl('wsBackupPassword').value = '';
     } catch (error) {
