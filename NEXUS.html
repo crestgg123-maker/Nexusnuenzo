@@ -21642,9 +21642,6 @@ _VIEWER_DL_JS +
             }
             $("settingsBtn").onclick = () => go(SETTINGS_INTERNAL);
             wireSettingsEvents();
-            // Background-benchmark the WISP pool at startup so round-robin picks
-            // (if enabled) already have latency data for the first navigation.
-            Promise.resolve(benchmarkWispPool()).catch(() => {});
 
             document.querySelectorAll('.settings-nav-item').forEach(navBtn => {
                 navBtn.addEventListener('click', () => {
@@ -22004,29 +22001,6 @@ _VIEWER_DL_JS +
 
                     hideOverlay();
                     updateNav();
-
-                    // ── Boot gate: full WISP-pool benchmark before any page loads ──
-                    // With multi-WISP round-robin on (default), hold navigation behind
-                    // a complete pool benchmark so the first fetch already has real
-                    // latency data to pick from. Capped so a dead network can't hang
-                    // boot forever — after the cap the benchmark finishes in the
-                    // background and navigation proceeds.
-                    // ponytail: 25s cap; raise only if huge pools routinely exceed it.
-                    if (poolModeOn() && typeof curl !== 'undefined' && curl) {
-                        try {
-                            showBootBenchmark();
-                            const bench = benchmarkWispPool(setBootBenchmarkProgress);
-                            // live progress even when setup started the benchmark first
-                            const tick = setInterval(() => {
-                                const pool = getWispPool();
-                                setBootBenchmarkProgress(pool.filter(u => wispHealth[u]).length, pool.length);
-                            }, 200);
-                            await Promise.race([bench, new Promise(r => setTimeout(r, 25000))]);
-                            clearInterval(tick);
-                        } catch (e) {} finally {
-                            hideBootBenchmark();
-                        }
-                    }
 
             // Signal that libcurl init is complete so deferred UI (tutorial, etc.) can start
                     if (window._onLibcurlInitDone) window._onLibcurlInitDone();
