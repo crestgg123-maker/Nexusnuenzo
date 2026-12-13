@@ -52,7 +52,9 @@ try {
     </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="description" content="NEXUS Proxy: a service worker-less web browser-in-a-browser." />
+    <meta name="description" content="NEXUS Proxy: a modern browser workspace with local apps and an offline shell." />
+    <meta name="theme-color" content="#080b12" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <title>NEXUS Proxy v4.0</title>
     <link id="vxFavicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305010f'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23c084fc'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%238ec5fc' stroke-width='1.5' opacity='0.7'/%3E%3Ccircle cx='24' cy='12' r='1.2' fill='%23e0c3fc'/%3E%3C/svg%3E">
     <script>try { var c = JSON.parse(localStorage.getItem('ammar.cloak.now')); if (c) { document.title = c.title; var f = document.getElementById('vxFavicon'); f.dataset.ammar = f.href; f.href = c.icon; } } catch (e) {}</script>
@@ -5466,6 +5468,10 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--lin
 #deskCalendarGrid span{display:grid;place-items:center;min-height:30px;border-radius:8px;color:rgba(238,242,248,.82);font-size:12px}
 #deskCalendarGrid .desk-cal-dow{min-height:24px;color:rgba(238,242,248,.46);font-size:10px;font-weight:700}
 #deskCalendarGrid .today{background:#45d99b;color:#07130e;font-weight:800}
+#deskNotificationItems{display:grid;gap:6px;max-height:300px;overflow:auto}
+.desk-notification-item{display:grid;gap:3px;padding:9px 10px;border:1px solid rgba(255,255,255,.1);border-radius:9px;background:rgba(255,255,255,.055);color:#f3f5fa;font:500 12px/1.4 var(--ui);text-align:left;cursor:pointer}
+.desk-notification-item:hover{background:rgba(255,255,255,.12)}
+.desk-notification-item small{color:rgba(235,240,247,.58);font-size:10px}
 #deskTerminal{position:absolute;z-index:16;top:50%;left:50%;display:none;flex-direction:column;width:min(620px,calc(100% - 32px));height:min(420px,calc(100% - 110px));overflow:hidden;border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(12,15,21,.97);color:#e8ebf2;box-shadow:0 24px 80px rgba(0,0,0,.62);transform:translate(-50%,-50%);backdrop-filter:blur(24px)}
 #deskTerminal:not([hidden]){display:flex}
 .desk-terminal-head{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045)}
@@ -5501,6 +5507,63 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--lin
 .desk-profile-list li button{width:100%;overflow:hidden;padding:7px 8px;border:0;border-radius:8px;background:rgba(255,255,255,.055);color:#e8ebf2;font:500 11px var(--ui);text-align:left;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .desk-profile-list li button:hover{background:rgba(255,255,255,.13)}
 .desk-profile-empty{color:rgba(235,240,247,.5);font-size:11px}
+#deskWorkspace{position:absolute;z-index:19;inset:16px;display:grid;place-items:center;padding:0;background:rgba(3,5,12,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#deskWorkspace[hidden]{display:none}
+.ws-shell{display:flex;flex-direction:column;width:min(980px,100%);height:min(720px,100%);overflow:hidden;border:1px solid rgba(255,255,255,.15);border-radius:22px;background:linear-gradient(145deg,rgba(20,25,38,.98),rgba(10,13,22,.98));color:#f3f5fa;box-shadow:0 28px 90px rgba(0,0,0,.62)}
+.ws-head{display:flex;align-items:center;gap:12px;padding:20px 22px 14px}
+.ws-head>div:first-child{flex:1;min-width:0}
+.ws-kicker{color:#a7adbe;font-size:10px;font-weight:700;letter-spacing:.14em}
+.ws-head h2{margin:4px 0 0;font:700 22px var(--ui);letter-spacing:-.03em}
+.ws-head-actions{display:flex;align-items:center;gap:8px}
+.ws-btn,.ws-tabs button{min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.06);color:inherit;font:600 12px var(--ui);cursor:pointer}
+.ws-btn:hover,.ws-tabs button:hover{background:rgba(255,255,255,.12)}
+.ws-btn.primary{border-color:transparent;background:linear-gradient(135deg,#8159e9,#4a75d1)}
+.ws-btn.danger{color:#ffaaaa}
+.ws-tabs{display:flex;gap:6px;overflow:auto;padding:0 22px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.ws-tabs button[aria-selected="true"]{border-color:rgba(157,122,255,.45);background:rgba(132,94,235,.2);color:#d8c8ff}
+.ws-content{flex:1;min-height:0;overflow:auto;padding:18px 22px}
+.ws-pane[hidden]{display:none}
+.ws-pane{min-height:100%}
+.ws-two-col{display:grid;grid-template-columns:minmax(190px,260px) minmax(0,1fr);gap:18px}
+.ws-side{display:flex;flex-direction:column;gap:10px;min-height:0}
+.ws-field{display:grid;gap:6px;color:#c3c8d6;font-size:12px;font-weight:600}
+.ws-field input,.ws-field textarea,.ws-field select{width:100%;min-height:38px;padding:9px 11px;border:1px solid rgba(255,255,255,.14);border-radius:10px;outline:0;background:rgba(0,0,0,.2);color:#fff;font:13px var(--ui)}
+.ws-field textarea{min-height:250px;resize:vertical;line-height:1.55}
+.ws-field input:focus,.ws-field textarea:focus,.ws-field select:focus{border-color:#ae8cff;box-shadow:0 0 0 3px rgba(174,140,255,.16)}
+.ws-note-list,.ws-list{display:grid;align-content:start;gap:7px;max-height:420px;overflow:auto}
+.ws-note-item,.ws-file-item,.ws-event-item{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.035);color:#f0f2f7;text-align:left}
+.ws-note-item{width:100%;cursor:pointer}
+.ws-note-item[aria-current="true"]{border-color:rgba(174,140,255,.5);background:rgba(132,94,235,.16)}
+.ws-note-item span,.ws-file-meta{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-editor{display:grid;align-content:start;gap:12px}
+.ws-editor .ws-field textarea{min-height:320px}
+.ws-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ws-hint,.ws-status{color:#aeb5c5;font-size:12px;line-height:1.5}
+.ws-task-form,.ws-event-form{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;align-items:end;gap:10px;margin-bottom:16px}
+.ws-task-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.035)}
+.ws-task-item input[type=checkbox]{width:17px;height:17px;accent-color:#9c7af2}
+.ws-task-item.done .ws-task-title{text-decoration:line-through;color:#9199a9}
+.ws-task-title{overflow-wrap:anywhere}
+.ws-task-date{color:#aeb5c5;font-size:11px;white-space:nowrap}
+.ws-task-del,.ws-file-actions button{min-height:30px;padding:0 9px;border:0;border-radius:8px;background:rgba(255,255,255,.07);color:#d8dce7;font:600 11px var(--ui);cursor:pointer}
+.ws-calendar-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ws-calendar-head h3{flex:1;margin:0;font:700 17px var(--ui)}
+.ws-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.ws-calendar-grid>span,.ws-calendar-grid>button{display:grid;place-items:center;min-height:38px;border:1px solid transparent;border-radius:10px;background:transparent;color:#e3e6ee;font:500 12px var(--ui)}
+.ws-calendar-grid .ws-cal-dow{min-height:28px;color:#9da5b5;font-size:10px;font-weight:700}
+.ws-calendar-grid>button{cursor:pointer}
+.ws-calendar-grid>button:hover{background:rgba(255,255,255,.1)}
+.ws-calendar-grid>button[aria-current="date"]{background:#45d99b;color:#07130e;font-weight:800}
+.ws-calendar-grid>button[aria-pressed="true"]{border-color:#b196ff}
+.ws-calendar-grid>button.has-event::after{width:4px;height:4px;border-radius:50%;background:#c9a9ff;content:""}
+.ws-calendar-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);gap:18px;margin-top:18px}
+.ws-file-item{justify-content:space-between;min-width:0}
+.ws-file-meta{display:grid;gap:3px}
+.ws-file-meta small{color:#aeb5c5}
+.ws-file-actions{display:flex;gap:6px;flex:none}
+.ws-empty{padding:18px;border:1px dashed rgba(255,255,255,.16);border-radius:12px;color:#aeb5c5;font-size:12px;text-align:center}
+.ws-status{min-height:38px;padding:10px 22px;border-top:1px solid rgba(255,255,255,.08)}
+@media(max-width:680px){#deskWorkspace{inset:6px}.ws-shell{border-radius:16px}.ws-head{padding:15px 14px 12px}.ws-content{padding:14px}.ws-tabs{padding:0 14px 12px}.ws-two-col,.ws-calendar-bottom{grid-template-columns:1fr}.ws-note-list{max-height:150px}.ws-field textarea,.ws-editor .ws-field textarea{min-height:170px}.ws-task-form,.ws-event-form{grid-template-columns:minmax(0,1fr) auto}.ws-task-form .ws-field:first-child,.ws-event-form .ws-field:first-child{grid-column:1/-1}.ws-status{padding:9px 14px}}
 @media(max-width:520px){.desk-profile-card{padding:16px}.desk-profile-lists{grid-template-columns:1fr}}
 @media(max-width:900px){
   #deskTaskApps .desk-task-app{width:40px;justify-content:center;padding:0}
@@ -10772,6 +10835,12 @@ window._libcurlReady = true;
                 if (toggle) bookmarksEl.appendChild(toggle);
                 updateBookmarksHeight();
             }
+            window.addEventListener('nexus:workspace-restored', () => {
+                loadFavorites();
+                renderFavorites();
+                bookmarks = loadBookmarks();
+                renderBookmarks();
+            });
 
             function getPriority(url, mime) {
                 if (mime?.includes('html')) return PRIORITY.html;
@@ -18523,16 +18592,15 @@ _VIEWER_DL_JS +
             async function go(url, push = true, method = "GET", body = null, _isRetry = false) {
                 try { window.__ammarGo = function(u){ return go(u, true); }; window.go = window.__ammarGo; } catch(_){}
                 const initiatorTabId = activeTabId;
-                _softDoc = null;   // a new document: its own pushState entries start over
-
-                frame.removeAttribute('srcdoc');
-                resetFindSearch();
-
                 url = normUrl(url);
                 if (!url) {
                     log("Invalid URL", "err");
                     return;
                 }
+                if (typeof window.__nexusBeforeNavigation === 'function' && !window.__nexusBeforeNavigation()) return;
+                _softDoc = null;   // a new document: its own pushState entries start over
+                frame.removeAttribute('srcdoc');
+                resetFindSearch();
                 if (!_isRetry && !url.startsWith("ammar://")) {
                     const prevCtrl = tabAbortControllers.get(initiatorTabId);
                     if (prevCtrl) prevCtrl.abort();
@@ -32802,13 +32870,18 @@ Pong = {
     code: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"></path>',
     mirrors: '<path d="M10 13a5 5 0 007.1 0l2-2a5 5 0 00-7.1-7.1l-1.1 1.1"></path><path d="M14 11a5 5 0 00-7.1 0l-2 2a5 5 0 007.1 7.1l1.1-1.1"></path>',
     wallpaper: '<rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m21 15-5-5L5 19"></path>',
-    profile: '<circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0116 0"></path>'
+    profile: '<circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0116 0"></path>',
+    notes: '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h8"></path>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path>',
+    install: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"></path>'
   };
   const DESK_TILES = [
     ['games', 'Games', ICON.pad, '#f4c95d'], ['youtube', 'YouTube', DESK_PATHS.youtube, '#ff5757'],
     ['browser', 'Browser', DESK_PATHS.browser, '#7fd4ff'], ['store', 'Store', DESK_PATHS.store, '#f1a95e'],
     ['movies', 'Movies', ICON.film, '#ff8b67'], ['music', 'Music', ICON.music, '#67e7bd'],
-    ['files', 'Files', DESK_PATHS.files, '#9bb8ff'], ['terminal', 'Terminal', DESK_PATHS.terminal, '#80e7a5'],
+    ['notes', 'Notes & Tasks', DESK_PATHS.notes, '#c6a5ff'], ['calendar-app', 'Calendar', DESK_PATHS.calendar, '#78dfbd'],
+    ['files', 'Files', DESK_PATHS.files, '#9bb8ff'], ['install', 'Install NEXUS', DESK_PATHS.install, '#83d7ff'],
+    ['terminal', 'Terminal', DESK_PATHS.terminal, '#80e7a5'],
     ['calculator', 'Calculator', DESK_PATHS.calculator, '#f5cf72'], ['anime', 'Anime', DESK_PATHS.anime, '#e5a5ff'],
     ['ai', 'AI', ICON.spark, '#e7a7ff'], ['code', 'Code', DESK_PATHS.code, '#71d5ed'],
     ['mirrors', 'Mirrors', DESK_PATHS.mirrors, '#69e1a1'], ['wallpaper', 'Wallpapers', DESK_PATHS.wallpaper, '#8dd9ff'],
@@ -32816,7 +32889,7 @@ Pong = {
   ];
   const deskIcon = (path, size = 28) => SVG(path, size, 1.8).replace('<svg ', '<svg aria-hidden="true" ');
   const deskTile = ([id, label, path, color]) => `<button type="button" class="desk-app" data-desk-app="${id}" style="--tile-accent:${color}" aria-label="${label}"><span class="desk-app-icon">${deskIcon(path)}</span><span class="desk-app-name">${label}</span></button>`;
-  const DESK_TASK_APPS = ['games', 'movies', 'anime', 'youtube', 'music', 'ai', 'browser', 'files', 'code'];
+  const DESK_TASK_APPS = ['games', 'movies', 'anime', 'youtube', 'music', 'notes', 'ai', 'browser', 'files', 'code'];
   const deskTaskApp = id => {
     const tile = DESK_TILES.find(x => x[0] === id);
     return `<button type="button" class="desk-task-app" data-desk-app="${id}" style="--tile-accent:${tile[3]}" title="${tile[1]}" aria-label="${tile[1]}">${deskIcon(tile[2], 20)}<span>${tile[1]}</span></button>`;
@@ -32859,7 +32932,7 @@ Pong = {
       <b id="deskCalendarTitle"></b><div id="deskCalendarGrid"></div>
     </div>
     <div id="deskNotifications" class="desk-flyout desk-flyout-bottom" hidden role="dialog" aria-label="Notifications">
-      <b>Notifications</b><p class="note">You're all caught up.</p>
+      <b>Today &amp; due</b><div id="deskNotificationItems" role="list"></div>
     </div>
     <div id="homeBgPop" class="desk-flyout" hidden></div>
     <section id="deskProfile" role="dialog" aria-modal="true" aria-label="Profile" hidden>
@@ -32907,7 +32980,86 @@ Type "help" to see available commands.</pre>
         <li><b>Privacy</b><span>Pages load through public relay servers run by third parties. They can see which sites you visit, but not what you do on secure (https) sites. Don't use NEXUS Proxy for anything you need to keep private from them.</span></li>
       </ul>
       <button type="button" id="wOk">Got it</button>
-    </div></div>`;
+    </div></div>
+    <section id="deskWorkspace" role="dialog" aria-modal="true" aria-labelledby="deskWorkspaceTitle" hidden>
+      <div class="ws-shell">
+        <header class="ws-head">
+          <div><span class="ws-kicker">YOUR SPACE</span><h2 id="deskWorkspaceTitle">Notes</h2></div>
+          <div class="ws-head-actions">
+            <button type="button" class="ws-btn" id="wsInstall">${SVG(DESK_PATHS.install, 15)} Install</button>
+            <button type="button" class="ws-btn" id="wsClose" aria-label="Close workspace">Close</button>
+          </div>
+        </header>
+        <nav class="ws-tabs" id="wsTabs" role="tablist" aria-label="Workspace">
+          <button type="button" role="tab" id="wsTabNotes" aria-controls="wsPaneNotes" aria-selected="true" tabindex="0" data-ws-tab="notes">Notes</button>
+          <button type="button" role="tab" id="wsTabTasks" aria-controls="wsPaneTasks" aria-selected="false" tabindex="-1" data-ws-tab="tasks">Tasks</button>
+          <button type="button" role="tab" id="wsTabCalendar" aria-controls="wsPaneCalendar" aria-selected="false" tabindex="-1" data-ws-tab="calendar">Calendar</button>
+          <button type="button" role="tab" id="wsTabFiles" aria-controls="wsPaneFiles" aria-selected="false" tabindex="-1" data-ws-tab="files">Files</button>
+          <button type="button" role="tab" id="wsTabBackup" aria-controls="wsPaneBackup" aria-selected="false" tabindex="-1" data-ws-tab="backup">Backup</button>
+        </nav>
+        <main class="ws-content">
+          <section class="ws-pane ws-two-col" id="wsPaneNotes" role="tabpanel" aria-labelledby="wsTabNotes">
+            <aside class="ws-side">
+              <label class="ws-field" for="wsNoteSearch">Find a note<input id="wsNoteSearch" type="search" placeholder="Search notes" autocomplete="off"></label>
+              <button type="button" class="ws-btn primary" id="wsNewNote">New note</button>
+              <div class="ws-note-list" id="wsNoteList" role="list" aria-label="Saved notes"></div>
+            </aside>
+            <form class="ws-editor" id="wsNoteForm">
+              <label class="ws-field" for="wsNoteTitle">Title<input id="wsNoteTitle" maxlength="120" placeholder="Untitled note"></label>
+              <label class="ws-field" for="wsNoteBody">Note<textarea id="wsNoteBody" maxlength="50000" placeholder="Write something worth remembering…"></textarea></label>
+              <div class="ws-toolbar"><button type="button" class="ws-btn danger" id="wsDeleteNote">Delete note</button><span class="ws-hint">Saved automatically on this device.</span></div>
+            </form>
+          </section>
+          <section class="ws-pane" id="wsPaneTasks" role="tabpanel" aria-labelledby="wsTabTasks" hidden>
+            <form class="ws-task-form" id="wsTaskForm">
+              <label class="ws-field" for="wsTaskTitle">New task<input id="wsTaskTitle" maxlength="180" placeholder="What needs doing?" required></label>
+              <label class="ws-field" for="wsTaskDue">Due date<input id="wsTaskDue" type="date"></label>
+              <button type="submit" class="ws-btn primary">Add task</button>
+            </form>
+            <div class="ws-list" id="wsTaskList" role="list" aria-label="Tasks"></div>
+          </section>
+          <section class="ws-pane" id="wsPaneCalendar" role="tabpanel" aria-labelledby="wsTabCalendar" hidden>
+            <div class="ws-calendar-head">
+              <button type="button" class="ws-btn" id="wsPrevMonth" aria-label="Previous month">‹</button>
+              <h3 id="wsMonthTitle"></h3>
+              <button type="button" class="ws-btn" id="wsNextMonth" aria-label="Next month">›</button>
+              <button type="button" class="ws-btn" id="wsToday">Today</button>
+            </div>
+            <div class="ws-calendar-grid" id="wsCalendarGrid" role="grid" aria-label="Calendar dates"></div>
+            <div class="ws-calendar-bottom">
+              <div><h3 id="wsSelectedDate"></h3><div class="ws-list" id="wsEventList" role="list" aria-label="Events for selected date"></div></div>
+              <form class="ws-event-form" id="wsEventForm">
+                <label class="ws-field" for="wsEventTitle">Add an event<input id="wsEventTitle" maxlength="120" placeholder="Event name" required></label>
+                <label class="ws-field" for="wsEventTime">Time<input id="wsEventTime" type="time"></label>
+                <button type="submit" class="ws-btn primary">Add</button>
+              </form>
+            </div>
+          </section>
+          <section class="ws-pane" id="wsPaneFiles" role="tabpanel" aria-labelledby="wsTabFiles" hidden>
+            <div class="ws-toolbar">
+              <button type="button" class="ws-btn primary" id="wsAddFiles">Add files</button>
+              <label class="ws-field" for="wsFileSearch">Search files<input id="wsFileSearch" type="search" placeholder="Filter your files"></label>
+              <label class="ws-field" for="wsFileFolderFilter">Folder<select id="wsFileFolderFilter"><option value="">All folders</option><option>Personal</option><option>Work</option><option>School</option><option>Unsorted</option></select></label>
+              <label class="ws-field" for="wsFileFolder">Save new files to<select id="wsFileFolder"><option>Unsorted</option><option>Personal</option><option>Work</option><option>School</option></select></label>
+            </div>
+            <input id="wsFilePicker" type="file" multiple hidden>
+            <p class="ws-hint">Only files you select are stored, in this browser on this device. They are not encrypted; avoid saving sensitive files here. Maximum 25 MB per file. Files are not included in encrypted workspace backups.</p>
+            <div class="ws-list" id="wsFileList" role="list" aria-label="Stored files"></div>
+          </section>
+          <section class="ws-pane" id="wsPaneBackup" role="tabpanel" aria-labelledby="wsTabBackup" hidden>
+            <p class="ws-hint">Back up notes, tasks, events, accessibility preferences, bookmarks, favorites, home shortcuts, and game favorites in one encrypted file. The backup does not include profile activity, stored files, passwords, or website login data.</p>
+            <label class="ws-field" for="wsBackupPassword">Backup password (8+ characters)<input id="wsBackupPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password"></label>
+            <div class="ws-toolbar" style="margin-top:12px">
+              <button type="button" class="ws-btn primary" id="wsExportBackup">Export encrypted backup</button>
+              <button type="button" class="ws-btn" id="wsImportBackup">Restore from backup</button>
+            </div>
+            <input id="wsBackupPicker" type="file" accept="application/json,.json" hidden>
+            <p class="ws-hint" style="margin-top:12px">Restore replaces the current notes, tasks, and events. For cross-device use, move the encrypted backup file yourself; NEXUS does not upload data to a cloud service.</p>
+          </section>
+        </main>
+        <div class="ws-status" id="wsStatus" role="status" aria-live="polite"></div>
+      </div>
+    </section>`;
 
   const MSGS = ['larp', 'freedom never tasted this good', 'hi', 'dont be sussy boi', 'kitkat was here', 'why are you reading me', 'nothing to see here', 'ping me in chat i dare you', 'locked in', '5% chance of seeing this', 'surf responsibly', 'have fun', 'draith is stupid', 'i guess bro'];
   const tag = home.getElementById('tag'); let lastMsg = -1, wasHome = false;
@@ -33089,6 +33241,7 @@ Type "help" to see available commands.</pre>
     else if (gState.status === 'loading') gameNote('Loading games…');
     else gameNote("Couldn't load the UGS list.", true);
   };
+  window.addEventListener('nexus:workspace-restored', renderGames);
   // UGS traffic goes through Wisp like page traffic. Direct is only the fallback for when the
   // relay is down, too slow or answers with an error; a 404 is a real answer and stays as it is.
   const ugsGet = async (url, signal, timeout) => {
@@ -35330,7 +35483,7 @@ Type "help" to see available commands.</pre>
   const deskTerminal = home.getElementById('deskTerminal');
   const deskTerminalInput = home.getElementById('deskTerminalInput');
   const deskTerminalOutput = home.getElementById('deskTerminalOutput');
-  const deskPanels = ['homeBgPop', 'deskQuickPanel', 'deskCalendar', 'deskNotifications', 'deskProfile'];
+  const deskPanels = ['homeBgPop', 'deskQuickPanel', 'deskCalendar', 'deskNotifications', 'deskProfile', 'deskWorkspace'];
   const deskHidePanels = () => deskPanels.forEach(id => { home.getElementById(id).hidden = true; });
   const deskTogglePanel = id => {
     const panel = home.getElementById(id), open = panel.hidden;
@@ -35594,6 +35747,579 @@ Type "help" to see available commands.</pre>
     });
   };
   window._nexusProfileTrackActivity = profileTrackActivity;
+  const WS_KEY = 'nexus.workspace.v1';
+  const WS_MAX_NOTES = 500, WS_MAX_TASKS = 500, WS_MAX_EVENTS = 1000, WS_MAX_FILE_BYTES = 25 * 1024 * 1024;
+  const wsEl = id => home.getElementById(id);
+  const wsStatus = message => { wsEl('wsStatus').textContent = message || ''; };
+  const wsToday = () => wsDateKey(new Date());
+  const wsDateKey = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+  const wsValidDate = value => {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(value + 'T00:00:00');
+    return !Number.isNaN(date.getTime()) && wsDateKey(date) === value;
+  };
+  const wsValidateData = value => {
+    if (!value || typeof value !== 'object' || !Array.isArray(value.notes) || !Array.isArray(value.tasks) || !Array.isArray(value.events)) throw new Error('Workspace data is invalid.');
+    if (value.notes.length > WS_MAX_NOTES || value.tasks.length > WS_MAX_TASKS || value.events.length > WS_MAX_EVENTS) throw new Error('Workspace backup contains too many items.');
+    const idOK = id => typeof id === 'string' && id.length > 0 && id.length <= 80;
+    const textOK = (text, max) => typeof text === 'string' && text.length <= max;
+    const notes = value.notes.map(note => {
+      if (!note || !idOK(note.id) || !textOK(note.title, 120) || !textOK(note.body, 50000) || !Number.isFinite(note.updatedAt)) throw new Error('A note in the backup is invalid.');
+      return { id: note.id, title: note.title, body: note.body, updatedAt: note.updatedAt };
+    });
+    const tasks = value.tasks.map(task => {
+      if (!task || !idOK(task.id) || !textOK(task.title, 180) || !task.title.trim() || typeof task.done !== 'boolean' || !Number.isFinite(task.createdAt) || typeof task.due !== 'string' || (task.due !== '' && !wsValidDate(task.due))) throw new Error('A task in the backup is invalid.');
+      return { id: task.id, title: task.title, due: task.due, done: task.done, createdAt: task.createdAt };
+    });
+    const events = value.events.map(event => {
+      if (!event || !idOK(event.id) || !textOK(event.title, 120) || !event.title.trim() || !wsValidDate(event.date) || typeof event.time !== 'string' || (event.time !== '' && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(event.time)) || !Number.isFinite(event.createdAt)) throw new Error('An event in the backup is invalid.');
+      return { id: event.id, title: event.title, date: event.date, time: event.time, createdAt: event.createdAt };
+    });
+    for (const [label, items] of [['notes', notes], ['tasks', tasks], ['events', events]]) {
+      if (new Set(items.map(item => item.id)).size !== items.length) throw new Error('Duplicate IDs were found in ' + label + '.');
+    }
+    const safeLinks = (items, label, max) => {
+      if (!Array.isArray(items) || items.length > max) throw new Error('The ' + label + ' in the backup is invalid.');
+      return items.map(item => {
+        if (!item || !textOK(item.name, 120) || !textOK(item.url, 2048)) throw new Error('An entry in ' + label + ' is invalid.');
+        let url;
+        try { url = new URL(item.url); } catch (_) { throw new Error('An entry in ' + label + ' has an invalid address.'); }
+        if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Only web addresses can be restored in ' + label + '.');
+        if (url.username || url.password) throw new Error('Addresses containing passwords cannot be included in ' + label + '.');
+        return { name: item.name, url: url.href };
+      });
+    };
+    const shortcuts = safeLinks(value.shortcuts, 'home shortcuts', 12);
+    const favorites = safeLinks(value.favorites, 'favorites', 500);
+    const bookmarks = safeLinks(value.bookmarks, 'bookmarks', 500);
+    if (!Array.isArray(value.gameFavorites) || value.gameFavorites.length > 500 || value.gameFavorites.some(id => typeof id !== 'string' || id.length > 100)) throw new Error('Game favorites in the backup are invalid.');
+    if (!value.accessibility || typeof value.accessibility !== 'object' || Array.isArray(value.accessibility)) throw new Error('Accessibility preferences in the backup are invalid.');
+    const accessibility = {};
+    for (const key of ['motion', 'contrast', 'font', 'focus', 'links', 'sites']) {
+      if (value.accessibility[key] !== undefined && typeof value.accessibility[key] !== 'boolean') throw new Error('Accessibility preferences in the backup are invalid.');
+      if (value.accessibility[key] !== undefined) accessibility[key] = value.accessibility[key];
+    }
+    return { version: 1, notes, tasks, events, shortcuts, favorites, bookmarks, gameFavorites: [...new Set(value.gameFavorites)], accessibility };
+  };
+  const wsEmptyData = () => ({ version: 1, notes: [], tasks: [], events: [], shortcuts: [], favorites: [], bookmarks: [], gameFavorites: [], accessibility: {} });
+  let workspaceData = wsEmptyData();
+  let workspaceReady = true, workspaceLoadError = '';
+  try {
+    const saved = localStorage.getItem(WS_KEY);
+    if (saved) workspaceData = wsValidateData(JSON.parse(saved));
+  } catch (error) {
+    workspaceReady = false;
+    workspaceLoadError = error.message || 'Could not load local workspace data.';
+  }
+  const wsCommit = (next, recover = false) => {
+    if (!workspaceReady && !recover) { wsStatus('Your saved data could not be read, so changes are disabled to protect it. ' + workspaceLoadError); return false; }
+    try {
+      const clean = wsValidateData(next);
+      localStorage.setItem(WS_KEY, JSON.stringify(clean));
+      workspaceData = clean;
+      workspaceReady = true; workspaceLoadError = '';
+      wsStatus('Saved on this device.');
+      return true;
+    } catch (error) {
+      wsStatus('Could not save your changes: ' + (error.message || 'browser storage is unavailable.'));
+      return false;
+    }
+  };
+  const wsId = () => window.crypto?.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+  const wsCopy = () => ({
+    version: 1, notes: workspaceData.notes.map(x => ({ ...x })), tasks: workspaceData.tasks.map(x => ({ ...x })),
+    events: workspaceData.events.map(x => ({ ...x })), shortcuts: workspaceData.shortcuts.map(x => ({ ...x })),
+    favorites: workspaceData.favorites.map(x => ({ ...x })), bookmarks: workspaceData.bookmarks.map(x => ({ ...x })),
+    gameFavorites: [...workspaceData.gameFavorites], accessibility: { ...workspaceData.accessibility }
+  });
+  let wsSelectedNote = '', wsSelectedDate = wsToday(), wsMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  let wsNoteTimer = 0, wsReturnFocus = null, wsInstallPrompt = null, wsDesktopWasInert = false;
+  const wsDialog = wsEl('deskWorkspace');
+  const wsDesktop = wsEl('newtab');
+  const wsNoteTitle = wsEl('wsNoteTitle'), wsNoteBody = wsEl('wsNoteBody');
+  const wsFileDb = () => new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error('This browser does not support local file storage.')); return; }
+    const request = indexedDB.open('NexusLocalFiles', 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains('files')) request.result.createObjectStore('files', { keyPath: 'id' });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Could not open local file storage.'));
+  });
+  const wsFileWrite = async (record, method) => {
+    const db = await wsFileDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('files', 'readwrite');
+      tx.objectStore('files')[method](record);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error('Could not save the file.')); };
+      tx.onabort = () => { db.close(); reject(tx.error || new Error('File storage was cancelled.')); };
+    });
+  };
+  const wsFileRead = async id => {
+    const db = await wsFileDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('files', 'readonly'), request = tx.objectStore('files').get(id);
+      let result = null;
+      request.onsuccess = () => { result = request.result || null; };
+      tx.oncomplete = () => { db.close(); resolve(result); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error('Could not read the file.')); };
+    });
+  };
+  const wsFileList = async () => {
+    const db = await wsFileDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('files', 'readonly'), request = tx.objectStore('files').openCursor();
+      const files = [];
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        const file = cursor.value;
+        files.push({ id: file.id, name: file.name, size: file.size, type: file.type, lastModified: file.lastModified, addedAt: file.addedAt, folder: file.folder || 'Unsorted' });
+        cursor.continue();
+      };
+      tx.oncomplete = () => { db.close(); resolve(files); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error('Could not list local files.')); };
+    });
+  };
+  const wsFileDelete = async id => {
+    const db = await wsFileDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('files', 'readwrite');
+      tx.objectStore('files').delete(id);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error('Could not remove the file.')); };
+      tx.onabort = () => { db.close(); reject(tx.error || new Error('File removal was cancelled.')); };
+    });
+  };
+  const wsFormatBytes = bytes => bytes < 1024 ? bytes + ' B' : bytes < 1048576 ? (bytes / 1024).toFixed(1) + ' KB' : (bytes / 1048576).toFixed(1) + ' MB';
+  const wsOpen = tab => {
+    if (!wsDialog.hidden) { wsSetTab(tab || 'notes'); return; }
+    if (!wsFlushNote()) return;
+    const active = home.activeElement;
+    wsReturnFocus = active && !active.closest('[hidden]') ? active : home.querySelector('[data-desk-app="notifications"]');
+    deskHidePanels();
+    deskTerminal.hidden = true;
+    wsDesktopWasInert = wsDesktop.inert;
+    wsDesktop.inert = true;
+    wsDialog.hidden = false;
+    wsSetTab(tab || 'notes', false);
+    const target = wsEl('wsTab' + (tab || 'notes').replace(/^\w/, c => c.toUpperCase()));
+    if (target) target.focus();
+  };
+  const wsClose = () => {
+    if (!wsFlushNote()) return false;
+    wsDialog.hidden = true;
+    wsDesktop.inert = wsDesktopWasInert;
+    if (wsReturnFocus && wsReturnFocus.isConnected) wsReturnFocus.focus();
+    return true;
+  };
+  window.__nexusBeforeNavigation = () => wsDialog.hidden || wsClose();
+  window.addEventListener('beforeunload', event => {
+    if (!wsDialog.hidden && !wsClose()) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  });
+  const wsSetTab = (name, focus = true) => {
+    if (!wsFlushNote()) return;
+    const titles = { notes: 'Notes', tasks: 'Tasks', calendar: 'Calendar', files: 'Files', backup: 'Encrypted backup' };
+    wsEl('deskWorkspaceTitle').textContent = titles[name] || titles.notes;
+    home.getElementById('wsTabs').querySelectorAll('[data-ws-tab]').forEach(button => {
+      const selected = button.dataset.wsTab === name;
+      button.setAttribute('aria-selected', String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    });
+    home.getElementById('deskWorkspace').querySelectorAll('.ws-pane').forEach(pane => { pane.hidden = pane.id !== 'wsPane' + name.replace(/^\w/, c => c.toUpperCase()); });
+    if (name === 'notes') wsRenderNotes();
+    if (name === 'tasks') wsRenderTasks();
+    if (name === 'calendar') wsRenderCalendar();
+    if (name === 'files') wsRenderFiles();
+    if (focus) wsEl('wsTab' + name.replace(/^\w/, c => c.toUpperCase())).focus();
+  };
+  const wsRenderNoteList = () => {
+    const list = wsEl('wsNoteList'), query = wsEl('wsNoteSearch').value.trim().toLowerCase();
+    list.replaceChildren();
+    const notes = workspaceData.notes.filter(note => !query || (note.title + '\n' + note.body).toLowerCase().includes(query)).sort((a, b) => b.updatedAt - a.updatedAt);
+    if (!notes.length) {
+      const empty = home.ownerDocument.createElement('div'); empty.className = 'ws-empty'; empty.textContent = query ? 'No matching notes.' : 'No notes yet. Create one to get started.'; list.appendChild(empty);
+    }
+    notes.forEach(note => {
+      const button = home.ownerDocument.createElement('button');
+      button.type = 'button'; button.className = 'ws-note-item'; button.setAttribute('role', 'listitem'); button.setAttribute('aria-current', String(note.id === wsSelectedNote));
+      button.textContent = note.title.trim() || 'Untitled note';
+      button.dataset.noteId = note.id;
+      list.appendChild(button);
+    });
+  };
+  const wsRenderNotes = () => {
+    if (!workspaceData.notes.some(note => note.id === wsSelectedNote)) {
+      wsSelectedNote = [...workspaceData.notes].sort((a, b) => b.updatedAt - a.updatedAt)[0]?.id || '';
+    }
+    wsRenderNoteList();
+    const active = workspaceData.notes.find(note => note.id === wsSelectedNote);
+    wsNoteTitle.value = active ? active.title : '';
+    wsNoteBody.value = active ? active.body : '';
+    wsEl('wsDeleteNote').disabled = !active;
+  };
+  const wsFlushNote = () => {
+    clearTimeout(wsNoteTimer);
+    const current = workspaceData.notes.find(note => note.id === wsSelectedNote);
+    if (!current || (current.title === wsNoteTitle.value && current.body === wsNoteBody.value)) return true;
+    const next = wsCopy(), note = next.notes.find(item => item.id === wsSelectedNote);
+    note.title = wsNoteTitle.value; note.body = wsNoteBody.value; note.updatedAt = Date.now();
+    return wsCommit(next);
+  };
+  const wsRenderTasks = () => {
+    const list = wsEl('wsTaskList'); list.replaceChildren();
+    const tasks = [...workspaceData.tasks].sort((a, b) => Number(a.done) - Number(b.done) || (a.due || '9999-99-99').localeCompare(b.due || '9999-99-99') || b.createdAt - a.createdAt);
+    if (!tasks.length) { const empty = home.ownerDocument.createElement('div'); empty.className = 'ws-empty'; empty.textContent = 'No tasks yet. Add one above.'; list.appendChild(empty); }
+    tasks.forEach(task => {
+      const row = home.ownerDocument.createElement('div'); row.className = 'ws-task-item' + (task.done ? ' done' : ''); row.dataset.taskId = task.id; row.setAttribute('role', 'listitem');
+      const check = home.ownerDocument.createElement('input'); check.type = 'checkbox'; check.checked = task.done; check.dataset.taskToggle = ''; check.setAttribute('aria-label', (task.done ? 'Reopen ' : 'Complete ') + task.title);
+      const title = home.ownerDocument.createElement('span'); title.className = 'ws-task-title'; title.textContent = task.title;
+      const meta = home.ownerDocument.createElement('span'); meta.className = 'ws-task-date'; meta.textContent = task.due ? new Date(task.due + 'T00:00:00').toLocaleDateString() : '';
+      const remove = home.ownerDocument.createElement('button'); remove.type = 'button'; remove.className = 'ws-task-del'; remove.dataset.taskDelete = ''; remove.textContent = 'Remove'; remove.setAttribute('aria-label', 'Remove ' + task.title);
+      row.append(check, title, meta, remove); list.appendChild(row);
+    });
+  };
+  const wsRenderCalendar = () => {
+    const year = wsMonth.getFullYear(), month = wsMonth.getMonth();
+    wsEl('wsMonthTitle').textContent = wsMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    const grid = wsEl('wsCalendarGrid'); grid.replaceChildren();
+    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(day => {
+      const head = home.ownerDocument.createElement('span'); head.className = 'ws-cal-dow'; head.textContent = day; head.setAttribute('role', 'columnheader'); grid.appendChild(head);
+    });
+    for (let i = 0; i < new Date(year, month, 1).getDay(); i++) grid.appendChild(home.ownerDocument.createElement('span'));
+    const eventDays = new Set(workspaceData.events.map(event => event.date));
+    for (let day = 1; day <= new Date(year, month + 1, 0).getDate(); day++) {
+      const key = wsDateKey(new Date(year, month, day)), button = home.ownerDocument.createElement('button');
+      button.type = 'button'; button.textContent = String(day); button.dataset.calendarDate = key; button.setAttribute('role', 'gridcell');
+      button.setAttribute('aria-label', new Date(year, month, day).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }));
+      button.setAttribute('aria-pressed', String(key === wsSelectedDate));
+      if (key === wsToday()) button.setAttribute('aria-current', 'date');
+      if (eventDays.has(key)) button.classList.add('has-event');
+      grid.appendChild(button);
+    }
+    wsEl('wsEventTitle').value = '';
+    wsRenderEvents();
+  };
+  const wsRenderEvents = () => {
+    const date = new Date(wsSelectedDate + 'T00:00:00');
+    wsEl('wsSelectedDate').textContent = date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    const list = wsEl('wsEventList'); list.replaceChildren();
+    const events = workspaceData.events.filter(event => event.date === wsSelectedDate).sort((a, b) => a.time.localeCompare(b.time));
+    if (!events.length) { const empty = home.ownerDocument.createElement('div'); empty.className = 'ws-empty'; empty.textContent = 'Nothing planned for this day.'; list.appendChild(empty); }
+    events.forEach(event => {
+      const row = home.ownerDocument.createElement('div'); row.className = 'ws-event-item'; row.setAttribute('role', 'listitem');
+      const title = home.ownerDocument.createElement('span'); title.textContent = (event.time ? event.time + ' · ' : '') + event.title;
+      const remove = home.ownerDocument.createElement('button'); remove.type = 'button'; remove.className = 'ws-task-del'; remove.dataset.eventDelete = event.id; remove.textContent = 'Remove'; remove.setAttribute('aria-label', 'Remove event ' + event.title);
+      row.append(title, remove); list.appendChild(row);
+    });
+  };
+  const deskRenderNotifications = () => {
+    const list = wsEl('deskNotificationItems'); list.replaceChildren();
+    const today = wsToday();
+    const items = [
+      ...workspaceData.tasks.filter(task => !task.done && task.due && task.due <= today).map(task => ({ kind: 'task', date: task.due, title: task.title })),
+      ...workspaceData.events.filter(event => event.date === today).map(event => ({ kind: 'event', date: event.time, title: event.title }))
+    ].slice(0, 8);
+    if (!items.length) {
+      const empty = home.ownerDocument.createElement('p'); empty.textContent = 'Nothing due today. You’re all caught up.'; list.appendChild(empty); return;
+    }
+    items.forEach(item => {
+      const button = home.ownerDocument.createElement('button'); button.type = 'button'; button.className = 'desk-notification-item'; button.dataset.noticeKind = item.kind; button.setAttribute('role', 'listitem');
+      const title = home.ownerDocument.createElement('span'); title.textContent = item.title;
+      const detail = home.ownerDocument.createElement('small'); detail.textContent = item.kind === 'task' ? (item.date < today ? 'Overdue task' : 'Due today') : 'Today' + (item.date ? ' · ' + item.date : '');
+      button.append(title, detail); list.appendChild(button);
+    });
+  };
+  let wsFileRenderSeq = 0;
+  const wsRenderFiles = async () => {
+    const seq = ++wsFileRenderSeq, list = wsEl('wsFileList'), query = wsEl('wsFileSearch').value.trim().toLowerCase(), folder = wsEl('wsFileFolderFilter').value;
+    list.replaceChildren();
+    try {
+      const files = await wsFileList();
+      if (seq !== wsFileRenderSeq) return;
+      const visible = files.filter(file => file.name.toLowerCase().includes(query) && (!folder || file.folder === folder)).sort((a, b) => (a.folder || '').localeCompare(b.folder || '') || a.name.localeCompare(b.name));
+      if (!visible.length) { const empty = home.ownerDocument.createElement('div'); empty.className = 'ws-empty'; empty.textContent = query ? 'No matching files.' : 'No stored files. Add files to keep local copies here.'; list.appendChild(empty); }
+      visible.forEach(file => {
+        const row = home.ownerDocument.createElement('div'); row.className = 'ws-file-item'; row.setAttribute('role', 'listitem');
+        const meta = home.ownerDocument.createElement('span'); meta.className = 'ws-file-meta';
+        const name = home.ownerDocument.createElement('strong'); name.textContent = file.name;
+        const detail = home.ownerDocument.createElement('small'); detail.textContent = (file.folder || 'Unsorted') + ' · ' + wsFormatBytes(file.size) + (file.type ? ' · ' + file.type : '');
+        meta.append(name, detail);
+        const actions = home.ownerDocument.createElement('span'); actions.className = 'ws-file-actions';
+        const download = home.ownerDocument.createElement('button'); download.type = 'button'; download.dataset.fileDownload = file.id; download.textContent = 'Download'; download.setAttribute('aria-label', 'Download ' + file.name);
+        const remove = home.ownerDocument.createElement('button'); remove.type = 'button'; remove.dataset.fileDelete = file.id; remove.textContent = 'Remove'; remove.setAttribute('aria-label', 'Remove ' + file.name);
+        actions.append(download, remove); row.append(meta, actions); list.appendChild(row);
+      });
+    } catch (error) {
+      wsStatus(error.message || 'Could not load local files.');
+      const empty = home.ownerDocument.createElement('div'); empty.className = 'ws-empty'; empty.textContent = 'Local file storage is unavailable in this browser.'; list.appendChild(empty);
+    }
+  };
+  const wsBytesToBase64 = bytes => {
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    return btoa(binary);
+  };
+  const wsReadArray = key => {
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const value = JSON.parse(raw);
+    if (!Array.isArray(value)) throw new Error('Saved settings could not be read for the backup.');
+    return value;
+  };
+  const wsCurrentBackupData = () => {
+    const savedShortcuts = shortcuts.map(([name, url]) => ({ name, url }));
+    const readLinks = key => wsReadArray(key).map(item => {
+      if (!item || typeof item.name !== 'string' || typeof item.url !== 'string') throw new Error('Saved bookmarks or favorites are invalid and could not be backed up.');
+      return { name: item.name, url: item.url };
+    });
+    return wsValidateData({
+      ...workspaceData,
+      shortcuts: savedShortcuts,
+      favorites: readLinks('ammar:favorites:v1'),
+      bookmarks: readLinks('ammar:bookmarks:v1'),
+      gameFavorites: wsReadArray('ammar.games.favs'),
+      accessibility: JSON.parse(localStorage.getItem('ammar.a11y') || '{}')
+    });
+  };
+  const wsBase64ToBytes = value => {
+    if (typeof value !== 'string' || value.length > 14000000 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) throw new Error('The backup file is invalid.');
+    const binary = atob(value), bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  };
+  const wsBackupKey = async (password, salt) => {
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  };
+  const wsExportBackup = async () => {
+    const password = wsEl('wsBackupPassword').value;
+    if (password.length < 8) { wsStatus('Choose a backup password with at least 8 characters.'); wsEl('wsBackupPassword').focus(); return; }
+    if (!window.crypto?.subtle) { wsStatus('Encrypted backups require a browser with Web Crypto support.'); return; }
+    if (!workspaceReady) { wsStatus('Restore a valid backup before creating another one. ' + workspaceLoadError); return; }
+    if (!wsFlushNote()) return;
+    try {
+      const backupData = wsCurrentBackupData();
+      const plain = new TextEncoder().encode(JSON.stringify(backupData));
+      if (plain.length > 8 * 1024 * 1024) throw new Error('The workspace is too large to back up in one file (8 MB limit).');
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await wsBackupKey(password, salt);
+      const encrypted = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));
+      const backup = {
+        format: 'nexus-workspace-backup',
+        version: 1,
+        kdf: { name: 'PBKDF2', hash: 'SHA-256', iterations: 310000, salt: wsBytesToBase64(salt) },
+        cipher: { name: 'AES-GCM', iv: wsBytesToBase64(iv) },
+        data: wsBytesToBase64(encrypted)
+      };
+      const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+      const link = home.ownerDocument.createElement('a'), objectUrl = URL.createObjectURL(blob);
+      link.href = objectUrl; link.download = 'nexus-workspace-' + wsToday() + '.json'; link.hidden = true; wsDialog.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      wsStatus('Encrypted backup downloaded. Keep the password safe.');
+      wsEl('wsBackupPassword').value = '';
+    } catch (error) {
+      wsStatus(error.message || 'Could not create the encrypted backup.');
+    }
+  };
+  const wsRestoreBackup = async file => {
+    const password = wsEl('wsBackupPassword').value;
+    if (password.length < 8) { wsStatus('Enter the backup password (at least 8 characters) first.'); wsEl('wsBackupPassword').focus(); return; }
+    if (!window.crypto?.subtle) { wsStatus('Encrypted backups require a browser with Web Crypto support.'); return; }
+    if (file.size > 12 * 1024 * 1024) { wsStatus('That backup file is too large (12 MB limit).'); return; }
+    try {
+      const backup = JSON.parse(await file.text());
+      if (backup.format !== 'nexus-workspace-backup' || backup.version !== 1 || backup.kdf?.name !== 'PBKDF2' || backup.kdf?.hash !== 'SHA-256' || backup.kdf?.iterations !== 310000 || backup.cipher?.name !== 'AES-GCM') throw new Error('This is not a supported NEXUS workspace backup.');
+      const salt = wsBase64ToBytes(backup.kdf.salt), iv = wsBase64ToBytes(backup.cipher.iv), encrypted = wsBase64ToBytes(backup.data);
+      if (salt.length !== 16 || iv.length !== 12 || encrypted.length > 8 * 1024 * 1024 + 32) throw new Error('The backup file is invalid or too large.');
+      const key = await wsBackupKey(password, salt);
+      let plain;
+      try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, encrypted); }
+      catch (_) { throw new Error('Incorrect password or damaged backup file.'); }
+      const imported = wsValidateData(JSON.parse(new TextDecoder().decode(plain)));
+      if (!confirm('Restore this backup? It will replace your current notes, tasks, events, accessibility preferences, bookmarks, favorites, home shortcuts, and game favorites.')) return;
+      if (!wsCommit(imported, true)) return;
+      try {
+        localStorage.setItem('ammar.shortcuts', JSON.stringify(imported.shortcuts.map(item => [item.name, item.url])));
+        localStorage.setItem('ammar:favorites:v1', JSON.stringify(imported.favorites));
+        localStorage.setItem('ammar:bookmarks:v1', JSON.stringify(imported.bookmarks));
+        localStorage.setItem('ammar.games.favs', JSON.stringify(imported.gameFavorites));
+        localStorage.setItem('ammar.a11y', JSON.stringify(imported.accessibility));
+        shortcuts = imported.shortcuts.map(item => [item.name, item.url]);
+        saveSc(); renderSc();
+        a11yApply();
+        window.dispatchEvent(new Event('nexus:workspace-restored'));
+        wsSelectedNote = imported.notes[0]?.id || '';
+        wsRenderNotes(); wsRenderTasks(); wsRenderCalendar();
+        wsStatus('Encrypted backup restored on this device.');
+      } catch (error) {
+        wsStatus('Notes, tasks, and events were restored, but some favorites or shortcuts could not be updated: ' + (error.message || 'storage is unavailable.'));
+      }
+      wsEl('wsBackupPassword').value = '';
+    } catch (error) {
+      wsStatus(error.message || 'Could not restore the encrypted backup.');
+    } finally {
+      wsEl('wsBackupPicker').value = '';
+    }
+  };
+  const wsInstall = async () => {
+    if (wsInstallPrompt) {
+      const prompt = wsInstallPrompt; wsInstallPrompt = null;
+      try {
+        await prompt.prompt();
+        const choice = await prompt.userChoice;
+        wsStatus(choice.outcome === 'accepted' ? 'NEXUS is being installed.' : 'Install cancelled.');
+      } catch (error) { wsStatus(error.message || 'Could not start installation.'); }
+      return;
+    }
+    wsStatus(location.protocol === 'https:'
+      ? 'Open your browser menu and choose “Install app” or “Add to Home screen”. The offline shell is ready when this site is hosted over HTTPS.'
+      : 'Installation requires NEXUS to be hosted over HTTPS. The offline shell only caches the app page, not proxied websites.');
+  };
+  window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); wsInstallPrompt = event; });
+  window.addEventListener('appinstalled', () => { wsInstallPrompt = null; wsStatus('NEXUS was installed.'); });
+  wsEl('wsClose').addEventListener('click', wsClose);
+  wsEl('wsInstall').addEventListener('click', wsInstall);
+  wsDialog.addEventListener('click', event => { if (event.target === wsDialog) wsClose(); });
+  wsDialog.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); wsClose(); return; }
+    if (event.key !== 'Tab') return;
+    const focusable = [...wsDialog.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled)')].filter(element => !element.closest('[hidden]'));
+    if (!focusable.length) return;
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && (home.activeElement === first || !wsDialog.contains(home.activeElement))) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && home.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
+  wsEl('wsTabs').addEventListener('click', event => {
+    const button = event.target.closest('[data-ws-tab]');
+    if (button) wsSetTab(button.dataset.wsTab);
+  });
+  wsEl('wsTabs').addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const tabs = [...wsEl('wsTabs').querySelectorAll('[data-ws-tab]')], index = tabs.indexOf(event.target.closest('[data-ws-tab]'));
+    if (index < 0) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+    wsSetTab(tabs[next].dataset.wsTab);
+  });
+  wsEl('wsNoteSearch').addEventListener('input', () => { if (wsFlushNote()) wsRenderNoteList(); });
+  wsEl('wsNoteList').addEventListener('click', event => {
+    const button = event.target.closest('[data-note-id]');
+    if (!button || !wsFlushNote()) return;
+    wsSelectedNote = button.dataset.noteId; wsRenderNotes(); wsNoteTitle.focus();
+  });
+  wsEl('wsNewNote').addEventListener('click', () => {
+    if (!wsFlushNote()) return;
+    if (workspaceData.notes.length >= WS_MAX_NOTES) { wsStatus('You have reached the 500-note limit.'); return; }
+    const next = wsCopy(), note = { id: wsId(), title: '', body: '', updatedAt: Date.now() }; next.notes.unshift(note);
+    if (wsCommit(next)) { wsSelectedNote = note.id; wsRenderNotes(); wsNoteTitle.focus(); }
+  });
+  [wsNoteTitle, wsNoteBody].forEach(field => field.addEventListener('input', () => {
+    clearTimeout(wsNoteTimer);
+    wsNoteTimer = setTimeout(() => { if (wsFlushNote()) wsRenderNoteList(); }, 350);
+  }));
+  wsEl('wsNoteForm').addEventListener('submit', event => event.preventDefault());
+  wsEl('wsDeleteNote').addEventListener('click', () => {
+    if (!wsSelectedNote || !confirm('Delete this note?')) return;
+    clearTimeout(wsNoteTimer);
+    const next = wsCopy(); next.notes = next.notes.filter(note => note.id !== wsSelectedNote);
+    if (wsCommit(next)) { wsSelectedNote = next.notes[0]?.id || ''; wsRenderNotes(); }
+  });
+  wsEl('wsTaskForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const title = wsEl('wsTaskTitle').value.trim(), due = wsEl('wsTaskDue').value;
+    if (!title) return;
+    if (workspaceData.tasks.length >= WS_MAX_TASKS) { wsStatus('You have reached the 500-task limit.'); return; }
+    const next = wsCopy(); next.tasks.push({ id: wsId(), title, due, done: false, createdAt: Date.now() });
+    if (wsCommit(next)) { wsEl('wsTaskTitle').value = ''; wsEl('wsTaskDue').value = ''; wsRenderTasks(); wsEl('wsTaskTitle').focus(); }
+  });
+  wsEl('wsTaskList').addEventListener('change', event => {
+    if (!event.target.matches('[data-task-toggle]')) return;
+    const row = event.target.closest('[data-task-id]'), next = wsCopy(), task = next.tasks.find(item => item.id === row.dataset.taskId);
+    if (!task) return;
+    task.done = event.target.checked;
+    wsCommit(next);
+    wsRenderTasks();
+  });
+  wsEl('wsTaskList').addEventListener('click', event => {
+    const button = event.target.closest('[data-task-delete]');
+    if (!button) return;
+    const row = button.closest('[data-task-id]'), next = wsCopy(); next.tasks = next.tasks.filter(task => task.id !== row.dataset.taskId);
+    if (wsCommit(next)) wsRenderTasks();
+  });
+  wsEl('wsPrevMonth').addEventListener('click', () => { wsMonth = new Date(wsMonth.getFullYear(), wsMonth.getMonth() - 1, 1); wsSelectedDate = wsDateKey(wsMonth); wsRenderCalendar(); });
+  wsEl('wsNextMonth').addEventListener('click', () => { wsMonth = new Date(wsMonth.getFullYear(), wsMonth.getMonth() + 1, 1); wsSelectedDate = wsDateKey(wsMonth); wsRenderCalendar(); });
+  wsEl('wsToday').addEventListener('click', () => { wsSelectedDate = wsToday(); wsMonth = new Date(); wsMonth.setDate(1); wsRenderCalendar(); });
+  wsEl('wsCalendarGrid').addEventListener('click', event => {
+    const button = event.target.closest('[data-calendar-date]');
+    if (!button) return;
+    wsSelectedDate = button.dataset.calendarDate; wsRenderCalendar();
+  });
+  wsEl('wsEventForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const title = wsEl('wsEventTitle').value.trim(), time = wsEl('wsEventTime').value;
+    if (!title) return;
+    if (workspaceData.events.length >= WS_MAX_EVENTS) { wsStatus('You have reached the 1,000-event limit.'); return; }
+    const next = wsCopy(); next.events.push({ id: wsId(), title, date: wsSelectedDate, time, createdAt: Date.now() });
+    if (wsCommit(next)) wsRenderCalendar();
+  });
+  wsEl('wsEventList').addEventListener('click', event => {
+    const button = event.target.closest('[data-event-delete]');
+    if (!button) return;
+    const next = wsCopy(); next.events = next.events.filter(item => item.id !== button.dataset.eventDelete);
+    if (wsCommit(next)) wsRenderCalendar();
+  });
+  wsEl('deskNotificationItems').addEventListener('click', event => {
+    const button = event.target.closest('[data-notice-kind]');
+    if (!button) return;
+    if (button.dataset.noticeKind === 'task') wsOpen('tasks');
+    else { wsSelectedDate = wsToday(); wsMonth = new Date(); wsMonth.setDate(1); wsOpen('calendar'); }
+  });
+  wsEl('wsAddFiles').addEventListener('click', () => wsEl('wsFilePicker').click());
+  wsEl('wsFileSearch').addEventListener('input', wsRenderFiles);
+  wsEl('wsFileFolderFilter').addEventListener('change', wsRenderFiles);
+  wsEl('wsFilePicker').addEventListener('change', async event => {
+    const files = [...event.target.files]; let added = 0, errors = [];
+    for (const file of files) {
+      if (file.size > WS_MAX_FILE_BYTES) { errors.push(file.name + ' exceeds 25 MB.'); continue; }
+      try {
+        await wsFileWrite({ id: wsId(), name: file.name, size: file.size, type: file.type, lastModified: file.lastModified, addedAt: Date.now(), folder: wsEl('wsFileFolder').value, blob: file }, 'put');
+        added++;
+      } catch (error) { errors.push(file.name + ': ' + (error.message || 'could not be saved')); }
+    }
+    event.target.value = '';
+    wsStatus((added ? added + ' file' + (added === 1 ? '' : 's') + ' saved locally. ' : '') + (errors.length ? errors.join(' ') : files.length ? '' : 'No files selected.'));
+    wsRenderFiles();
+  });
+  wsEl('wsFileList').addEventListener('click', async event => {
+    const download = event.target.closest('[data-file-download]'), remove = event.target.closest('[data-file-delete]');
+    const id = download?.dataset.fileDownload || remove?.dataset.fileDelete;
+    if (!id) return;
+    try {
+      if (remove) {
+        if (!confirm('Remove this local file?')) return;
+        await wsFileDelete(id); wsStatus('File removed from this device.'); wsRenderFiles(); return;
+      }
+      const file = await wsFileRead(id);
+      if (!file) throw new Error('That local file no longer exists.');
+      const url = URL.createObjectURL(file.blob), link = home.ownerDocument.createElement('a');
+      link.href = url; link.download = file.name; link.hidden = true; wsDialog.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      wsStatus('File download started.');
+    } catch (error) { wsStatus(error.message || 'Could not access that local file.'); }
+  });
+  wsEl('wsExportBackup').addEventListener('click', wsExportBackup);
+  wsEl('wsImportBackup').addEventListener('click', () => wsEl('wsBackupPicker').click());
+  wsEl('wsBackupPicker').addEventListener('change', event => {
+    if (event.target.files[0]) wsRestoreBackup(event.target.files[0]);
+    else event.target.value = '';
+  });
+  if (!workspaceReady) wsStatus('Saved workspace data could not be loaded. Editing is disabled to protect it. ' + workspaceLoadError);
+  wsRenderNotes();
+
   const deskRenderCalendar = () => {
     const now = new Date(), year = now.getFullYear(), month = now.getMonth();
     home.getElementById('deskCalendarTitle').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
@@ -35604,9 +36330,14 @@ Type "help" to see available commands.</pre>
     home.getElementById('deskCalendarGrid').innerHTML = days.join('');
   };
   const deskOpenApp = action => {
+    if (!wsDialog.hidden && !['notes', 'calendar-app', 'files'].includes(action) && !wsClose()) return;
+    if (action === 'notes') { wsOpen('notes'); return; }
+    if (action === 'calendar-app') { wsOpen('calendar'); return; }
+    if (action === 'files') { wsOpen('files'); return; }
+    if (action === 'install') { wsOpen('notes'); wsInstall(); return; }
     if (action === 'quicksettings') { deskTerminal.hidden = true; deskTogglePanel('deskQuickPanel'); return; }
     if (action === 'calendar') { deskTerminal.hidden = true; deskRenderCalendar(); deskTogglePanel('deskCalendar'); return; }
-    if (action === 'notifications') { deskTerminal.hidden = true; deskTogglePanel('deskNotifications'); return; }
+    if (action === 'notifications') { deskTerminal.hidden = true; deskRenderNotifications(); deskTogglePanel('deskNotifications'); return; }
     if (action === 'profile') {
       deskTerminal.hidden = true;
       deskTogglePanel('deskProfile');
@@ -35630,7 +36361,6 @@ Type "help" to see available commands.</pre>
     else if (action === 'calculator') { deskTerminal.hidden = true; go('https://www.desmos.com/scientific'); }
     else if (action === 'code') { deskTerminal.hidden = true; go('https://codepen.io'); }
     else if (action === 'ai') { deskTerminal.hidden = true; q('aiBtn').click(); }
-    else if (action === 'files') { deskTerminal.hidden = true; home.getElementById('homeBgFile').click(); }
     else if (action === 'terminal') { deskTerminal.hidden = false; deskTerminalInput.focus(); }
     else if (action === 'wallpaper') {
       const pop = home.getElementById('homeBgPop');
@@ -37355,6 +38085,13 @@ try {
     } catch(e){}
   }, 1000);
 })();
+</script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' })
+    .catch(error => console.warn('[offline] could not register service worker', error));
+}
 </script>
 
 </body>
