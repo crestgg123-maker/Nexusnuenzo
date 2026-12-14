@@ -11324,7 +11324,7 @@ window._libcurlReady = true;
                 fetching = 0;
                 try { closeAllSockets(); } catch(e) {}
                 // 3. Wipe both cache layers.
-                memCache.clear();
+                clearMemCache();
                 inFlight.clear();
                 // 4. Wipe IndexedDB and await the commit before returning.
                 clearTimeout(_idbWT); _idbWT = 0; _idbWQ.clear(); _idbWQBytes = 0;
@@ -11346,6 +11346,29 @@ window._libcurlReady = true;
             }
 
             const memCache = new Map();
+            let memCacheBytes = 0;
+            const MAX_MEM_CACHE_BYTES = 64 * 1024 * 1024;
+            function deleteMemCache(url) {
+                const entry = memCache.get(url);
+                if (entry) memCacheBytes = Math.max(0, memCacheBytes - (entry.buf?.byteLength || 0));
+                return memCache.delete(url);
+            }
+            function setMemCache(url, entry) {
+                deleteMemCache(url);
+                const size = entry.buf?.byteLength || 0;
+                if (size > MAX_MEM_CACHE_BYTES) return;
+                memCache.set(url, entry);
+                memCacheBytes += size;
+                while (memCache.size > 600 || memCacheBytes > MAX_MEM_CACHE_BYTES) {
+                    const oldest = memCache.keys().next().value;
+                    if (oldest === undefined) break;
+                    deleteMemCache(oldest);
+                }
+            }
+            function clearMemCache() {
+                memCache.clear();
+                memCacheBytes = 0;
+            }
             const inFlight = new Map();
 
             function setTabTitle(text) {
@@ -12836,13 +12859,12 @@ window._libcurlReady = true;
                 // bytes) nor populate it (see the store below).
                 const _rng = !!(opts.headers && (opts.headers.Range || opts.headers.range));
                 const _cacheable = _reqCacheable(opts);
-                if (!_rng && memCache.has(url) && memCache.get(url).exp && Date.now() > memCache.get(url).exp) memCache.delete(url);
+                if (!_rng && memCache.has(url) && memCache.get(url).exp && Date.now() > memCache.get(url).exp) deleteMemCache(url);
                 if (!_rng && memCache.has(url) && _cacheable && !(_xs && memCache.get(url).ck)) {
                     cachedHits++;
                     updateStats();
                     const _mc = memCache.get(url);
-                    memCache.delete(url);
-                    memCache.set(url, _mc);
+                    setMemCache(url, _mc);
                     return {
                         ..._mc,
                         fromCache: true
@@ -12861,13 +12883,13 @@ window._libcurlReady = true;
                             // fetch (the queue's success path re-caches the new bytes).
                             serve = false;
                             deleteCache(url);
-                            memCache.delete(url);
+                            deleteMemCache(url);
                             log(`<i class="fas fa-rotate" style="color:var(--warn)"></i><span style="color:var(--tx3)">cache stale (${cached.size}→${remoteSize}B), refetching</span> ${url.replace(/^https?:\/\//, '').slice(0, 45)}`, 'warn');
                         }
                     }
                     if (serve) {
                         cachedHits++;
-                        memCache.set(url, {
+                        setMemCache(url, {
                             status: 200,
                             mime: cached.mime,
                             buf: cached.data,
@@ -13017,7 +13039,7 @@ window._libcurlReady = true;
                         if (_reqCacheable(job.opts) && !_jr && r.status !== 206 && r.status >= 200 && r.status < 400 && r.buf && r.buf.byteLength > 0) {
                             const _exp = _respFreshUntil(r);
                             if (_exp >= 0) {
-                                memCache.set(job.url, {
+                                setMemCache(job.url, {
                                     status: r.status,
                                     mime: r.mime,
                                     buf: r.buf,
@@ -13031,10 +13053,6 @@ window._libcurlReady = true;
                                 setCache(job.url, r.buf, r.mime, _idbH);
                             }
 
-                            if (memCache.size > 600) {
-                                const first = memCache.keys().next().value;
-                                memCache.delete(first);
-                            }
                         }
 
                         job.res(r);
@@ -15902,7 +15920,6 @@ function processEl(el) {
       if (!shouldSkip(abs)) { el.setAttribute('data-original-href', abs); _proxyStylesheetLink(el, abs); }
     }
   }
-  if (el.getAttribute('loading') === 'lazy') el.setAttribute('loading', 'eager');
   _vxStyleUrls(el);
 }
 // url(...) tokens that would be fetched from the network (not data:/blob:/#fragment).
@@ -20295,9 +20312,6 @@ _VIEWER_DL_JS +
                         }
                     }));
 
-                    doc.querySelectorAll('img[loading="lazy"], iframe[loading="lazy"], source[loading="lazy"]').forEach(el => {
-                        el.setAttribute('loading', 'eager');
-                    });
                     doc.querySelectorAll('img[data-src], img[data-lazy], img[data-original], img[data-lazy-src]').forEach(img => {
                         const lazySrc = img.getAttribute('data-src') || img.getAttribute('data-lazy') || img.getAttribute('data-original') || img.getAttribute('data-lazy-src');
                         if (lazySrc && !/^(data:|blob:)/i.test(lazySrc)) {
@@ -20993,7 +21007,7 @@ _VIEWER_DL_JS +
                     return;
                 }
                 if (pageUrl) {
-                    memCache.clear();
+                    clearMemCache();
                     _vxNavKeep = true;
                     go(pageUrl, false);
                 }
