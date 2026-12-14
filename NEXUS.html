@@ -4656,7 +4656,7 @@ html.ammar-embed .overlay.boot-bench {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style id="vx-skin">
-.titlebar,.navbar,#bookmarksWrap,.bookmarks-bar-wrap,#newtab,#progressWrap{display:none!important}
+#progressWrap{display:none!important}
 main{padding:0!important;gap:0!important}
 .view{border:0!important;border-radius:0!important;box-shadow:none!important}
 .overlay.splash{background:color-mix(in srgb,var(--bg1) 92%,transparent)!important}
@@ -5111,6 +5111,288 @@ body{
   .nt-fav-wrapper{width:72px}
   .nt-fav-box,.nt-fav-add{min-height:72px}
   #ammarCredit{display:none!important}
+}
+
+/* NEXUS final visual pass */
+:root{
+  --bg0:#090b10;
+  --bg1:#0f1218;
+  --bg2:#151922;
+  --bg3:#1b202c;
+  --bg-elevated:#171b25;
+  --surface:rgba(159,184,255,.055);
+  --surface2:rgba(159,184,255,.11);
+  --bd:rgba(197,209,255,.11);
+  --bd2:rgba(197,209,255,.22);
+  --tx:#f7f8fc;
+  --tx2:#bac2d4;
+  --tx3:#7f899f;
+  --ac:#9fb8ff;
+  --ac2:#7f9cff;
+  --ok:#78ddb2;
+  --warn:#edca75;
+  --err:#ff879a;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.28);
+  --shadow-md:0 18px 48px rgba(0,0,0,.38);
+}
+
+body{
+  background:
+    radial-gradient(900px 500px at 82% -20%,rgba(121,156,255,.10),transparent 62%),
+    var(--bg0);
+}
+
+.titlebar{
+  height:50px;
+  min-height:50px;
+  padding:6px 9px;
+  background:rgba(9,11,16,.96);
+  border-bottom-color:var(--bd);
+}
+
+.tab-strip-wrapper{height:38px}
+.tab-strip{gap:5px}
+.tab{
+  height:36px;
+  min-width:108px;
+  max-width:190px;
+  border-radius:10px;
+  border-color:transparent;
+  background:rgba(255,255,255,.018);
+  box-shadow:none;
+}
+.tab.active{
+  background:var(--bg2);
+  border-color:rgba(159,184,255,.20);
+  box-shadow:inset 0 1px rgba(255,255,255,.035),0 5px 16px rgba(0,0,0,.18);
+}
+.tab:hover:not(.active){background:rgba(255,255,255,.045)}
+.tab-icon{
+  width:22px;
+  height:22px;
+  margin-right:2px;
+  border-radius:7px;
+  background:var(--surface);
+  color:var(--ac);
+  font-size:12px;
+}
+.tab.active .tab-icon{background:rgba(159,184,255,.12)}
+.tab-close{border-radius:7px}
+.tab-add{
+  height:36px;
+  width:36px;
+  min-width:36px;
+  max-width:36px;
+  border-radius:10px;
+  border-width:1px;
+  border-style:solid;
+  font-size:14px;
+  background:rgba(255,255,255,.018);
+}
+
+.navbar{
+  height:54px;
+  padding:7px 9px;
+  gap:5px;
+  background:rgba(15,18,24,.97);
+  border-bottom-color:var(--bd);
+  box-shadow:0 8px 22px rgba(0,0,0,.12);
+}
+.nav-btn,.tool-btn{
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  color:var(--tx2);
+}
+.nav-btn:hover:not(:disabled),.tool-btn:hover{
+  background:var(--surface2);
+  color:var(--tx);
+}
+.nav-pill-btn{
+  width:32px!important;
+  height:32px!important;
+  border-radius:9px!important;
+}
+.omnibox{
+  height:40px;
+  border-radius:12px;
+  border:1px solid rgba(197,209,255,.10);
+  background:rgba(5,7,11,.48);
+  padding:0 5px 0 10px;
+  box-shadow:inset 0 1px rgba(255,255,255,.018);
+}
+.omnibox:focus-within{
+  border-color:rgba(159,184,255,.48);
+  background:rgba(5,7,11,.72);
+  box-shadow:0 0 0 3px rgba(159,184,255,.07);
+}
+.url-input{font-size:13.5px}
+.omnibox-actions{gap:3px}
+.omni-btn{
+  width:30px;
+  height:30px;
+  border-radius:8px;
+}
+.omni-btn.go{
+  background:var(--ac);
+  color:#090b10;
+  box-shadow:0 4px 12px rgba(127,156,255,.18);
+}
+.omni-btn.go:hover{background:#b3c4ff!important;color:#090b10!important}
+.status-pill{
+  height:32px;
+  border-radius:10px;
+  background:rgba(255,255,255,.018);
+}
+.tool-toggle{
+  height:34px;
+  border-radius:10px;
+  border:1px solid var(--bd);
+  background:rgba(255,255,255,.018);
+}
+
+main{padding:8px}
+.view{
+  border-radius:12px;
+  border-color:var(--bd);
+  background:var(--bg0);
+  box-shadow:0 10px 36px rgba(0,0,0,.18);
+}
+
+.newtab{
+  background:
+    radial-gradient(760px 420px at 50% 32%,rgba(159,184,255,.10),transparent 68%),
+    linear-gradient(145deg,#11151d 0%,#090b10 100%);
+}
+.nt-bg{
+  opacity:.24;
+  filter:saturate(.65) contrast(1.06);
+  transform:scale(1.015);
+}
+.nt-overlay{
+  background:
+    radial-gradient(760px 420px at 50% 34%,rgba(159,184,255,.07),transparent 68%),
+    linear-gradient(180deg,rgba(9,11,16,.62),rgba(9,11,16,.94));
+  backdrop-filter:blur(8px);
+}
+.nt-content{gap:16px;padding:24px}
+.nt-header{padding:18px 22px}
+.nt-time,.nt-date{
+  font-size:13px;
+  color:var(--tx2);
+  letter-spacing:.02em;
+}
+.nt-brand{
+  margin:0 0 -5px;
+  color:var(--tx);
+  font-family:var(--brand);
+  font-size:clamp(3.4rem,5.8vw,5.4rem);
+  letter-spacing:-.06em;
+  text-shadow:0 16px 48px rgba(127,156,255,.12);
+}
+.nt-brand i{
+  color:var(--ac);
+  font-size:.55em;
+  filter:drop-shadow(0 0 16px rgba(159,184,255,.30));
+}
+.nt-brand .ammar-badge-anim{
+  margin-left:8px!important;
+  border-radius:999px!important;
+  border-color:rgba(159,184,255,.18)!important;
+  background:rgba(159,184,255,.08)!important;
+  color:var(--ac)!important;
+  font-family:var(--mono)!important;
+}
+.nt-search{
+  width:min(660px,calc(100vw - 48px));
+  gap:6px;
+  margin-top:24px;
+  padding:6px;
+  border:1px solid rgba(197,209,255,.12);
+  border-radius:16px;
+  background:rgba(21,25,34,.82);
+  box-shadow:0 18px 54px rgba(0,0,0,.30),inset 0 1px rgba(255,255,255,.03);
+  backdrop-filter:blur(16px);
+}
+.nt-search-engine{
+  height:42px;
+  border:0;
+  border-radius:11px;
+  background:transparent;
+  color:var(--tx2);
+  padding:0 10px 0 12px;
+}
+.nt-search input{
+  height:42px;
+  border:0;
+  border-radius:11px;
+  background:transparent;
+  font-size:14.5px;
+  padding:0 12px;
+}
+.nt-search input:focus{
+  border:0;
+  background:rgba(255,255,255,.018);
+  box-shadow:none;
+}
+.nt-search button{
+  width:42px;
+  height:42px;
+  padding:0;
+  justify-content:center;
+  border-radius:11px;
+  background:var(--ac);
+  color:#090b10;
+  box-shadow:0 6px 18px rgba(127,156,255,.18);
+}
+.nt-favorites{gap:12px;margin-top:12px;padding-bottom:12px}
+.nt-fav-wrapper{width:78px}
+.nt-fav-box,.nt-fav-add{
+  min-height:78px;
+  border-radius:14px;
+  border:1px solid rgba(197,209,255,.10);
+  background:rgba(255,255,255,.028);
+  box-shadow:0 10px 24px rgba(0,0,0,.10);
+  backdrop-filter:blur(10px);
+}
+.nt-fav-box:hover{
+  transform:translateY(-3px);
+  background:rgba(159,184,255,.08);
+  border-color:rgba(159,184,255,.28);
+  box-shadow:0 14px 30px rgba(0,0,0,.16);
+}
+.nt-fav-box img{width:32px;height:32px;border-radius:9px}
+.nt-fav-add{border-width:1px;border-style:dashed;border-color:rgba(197,209,255,.16)}
+.nt-wallpaper-btn{
+  width:38px;
+  height:38px;
+  border-radius:10px;
+  background:rgba(21,25,34,.82);
+  border:1px solid var(--bd);
+  color:var(--tx2);
+  backdrop-filter:blur(12px);
+}
+.nt-wallpaper-btn:hover{background:var(--surface2);border-color:var(--bd2);color:var(--tx)}
+#ntGithubBtn{left:64px!important}
+#ammarCredit{
+  right:16px!important;
+  bottom:12px!important;
+  font-size:11px!important;
+  color:var(--tx3)!important;
+  text-shadow:none!important;
+  letter-spacing:.04em!important;
+}
+
+.bookmark-modal-content,
+.site-info-box,
+.adblock-modal,
+.context-menu,
+.tab-context-menu,
+.nt-engine-dropdown{
+  border-color:var(--bd)!important;
+  background:rgba(21,25,34,.97)!important;
+  backdrop-filter:blur(18px) saturate(135%);
+  box-shadow:var(--shadow-md)!important;
 }
 </style>
 <script type="text/plain" id="vx-css">:host{all:initial;display:block;
